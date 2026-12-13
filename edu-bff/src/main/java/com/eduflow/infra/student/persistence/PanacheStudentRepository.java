@@ -4,6 +4,7 @@ import com.eduflow.domain.shared.Statuses.ActiveStatus;
 import com.eduflow.domain.student.StudentRepository;
 import com.eduflow.infra.enrollment.persistence.EnrollmentEntity;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -72,6 +73,14 @@ public class PanacheStudentRepository implements StudentRepository {
         ChildEntity child = ChildEntity.findById(childId);
         GuardianEntity guardian = GuardianEntity.findById(guardianId);
         return child.guardians.add(guardian);
+    }
+
+    @Override
+    public void replaceGuardian(long childId, long guardianId) {
+        ChildEntity child = ChildEntity.findById(childId, LockModeType.PESSIMISTIC_WRITE);
+        GuardianEntity guardian = GuardianEntity.findById(guardianId);
+        child.guardians.clear();
+        child.guardians.add(guardian);
     }
 
     private Child mapChild(ChildEntity child) {

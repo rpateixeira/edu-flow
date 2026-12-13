@@ -17,6 +17,14 @@ export class SchoolStructureApiService extends ResourceApiService<ClassGroupReco
     return this.collection<ApiRecord>('classrooms');
   }
 
+  listClassGroups(): Observable<ClassGroupRecord[]> {
+    return this.collection<ClassGroupRecord>('class-groups');
+  }
+
+  listActiveClassGroups(): Observable<ClassGroupRecord[]> {
+    return this.collection<ClassGroupRecord>('class-groups/active');
+  }
+
   createUnit(payload: Record<string, unknown>): Observable<ApiRecord> {
     return this.post<ApiRecord>('school-units', payload);
   }

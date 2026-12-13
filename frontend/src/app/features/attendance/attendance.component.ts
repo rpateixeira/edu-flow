@@ -151,6 +151,10 @@ export class AttendanceComponent {
     this.marks.update((marks) => marks.map((mark) => ({ ...mark, attendanceStatus: 'PRESENT' })));
   }
 
+  trackByChildId(_index: number, mark: AttendanceMark): ApiId {
+    return mark.child.id;
+  }
+
   setStatus(childId: ApiId, status: AttendanceStatus | null): void {
     this.marks.update((marks) =>
       marks.map((mark) =>

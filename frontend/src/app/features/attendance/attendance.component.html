@@ -30,13 +30,14 @@
       @if (marks().length === 0) {
         <div class="state-message"><i class="pi pi-users"></i><strong>Nenhuma criança para registrar</strong><span>Confira se há matrículas ativas nesta turma.</span></div>
       } @else {
-        <p-table [value]="filteredMarks()" [rowHover]="true" [tableStyle]="{ 'min-width': '48rem' }">
+        <p-table [value]="filteredMarks()" [rowTrackBy]="trackByChildId" [rowHover]="true" [tableStyle]="{ 'min-width': '48rem' }">
           <ng-template #header><tr><th scope="col">Criança</th><th scope="col">Situação</th><th scope="col">Observação breve</th></tr></ng-template>
           <ng-template #body let-mark>
             <tr>
               <td><strong class="child-name">{{ mark.child.fullName }}</strong></td>
               <td class="status-cell">
                 <p-select
+                  appendTo="body"
                   [options]="statusOptions"
                   optionLabel="label"
                   optionValue="value"

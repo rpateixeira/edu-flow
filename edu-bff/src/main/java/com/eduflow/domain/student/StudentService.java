@@ -52,6 +52,13 @@ public final class StudentService {
         return child(childId);
     }
 
+    public Child replaceGuardian(long childId, long guardianId) {
+        child(childId);
+        guardian(guardianId);
+        repository.replaceGuardian(childId, guardianId);
+        return child(childId);
+    }
+
     public Guardian createGuardian(String name, String relationship, String phone, String email) {
         String validName = DomainRules.validName(name, "O responsável");
         long id = repository.addGuardian(validName, relationship.trim(), phone.trim(),

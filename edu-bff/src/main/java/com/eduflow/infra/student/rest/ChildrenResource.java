@@ -50,6 +50,12 @@ public class ChildrenResource {
         return students.updateChild(id, request);
     }
 
+    @PUT
+    @Path("/{id}/guardians")
+    public ChildView replaceGuardian(@PathParam("id") long id, @Valid LinkGuardianRequest request) {
+        return students.replaceGuardian(id, request);
+    }
+
     @POST
     @Path("/{id}/guardians")
     public ChildView linkGuardian(@PathParam("id") long id, @Valid LinkGuardianRequest request) {

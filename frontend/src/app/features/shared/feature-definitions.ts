@@ -9,6 +9,7 @@ export interface FeatureField {
   kind?: 'text' | 'date' | 'select' | 'textarea' | 'number' | 'email';
   required?: boolean;
   options?: FieldOption[];
+  optionsSource?: 'schoolUnits' | 'classrooms' | 'classGroups' | 'staff';
 }
 
 export interface FeatureColumn {
@@ -94,7 +95,13 @@ export const FEATURE_DEFINITIONS: Record<string, FeatureDefinition> = {
       { key: 'educationalStage', label: 'Etapa de ensino', required: true },
       { key: 'academicYear', label: 'Período letivo', kind: 'number', required: true },
       { key: 'capacity', label: 'Capacidade máxima', kind: 'number', required: true },
-      { key: 'classroomId', label: 'Identificador da sala', required: true },
+      {
+        key: 'classroomId',
+        label: 'Sala',
+        kind: 'select',
+        required: true,
+        optionsSource: 'classrooms',
+      },
     ],
     sections: [
       {
@@ -112,7 +119,13 @@ export const FEATURE_DEFINITIONS: Record<string, FeatureDefinition> = {
           { key: 'educationalStage', label: 'Etapa de ensino', required: true },
           { key: 'academicYear', label: 'Período letivo', kind: 'number', required: true },
           { key: 'capacity', label: 'Capacidade máxima', kind: 'number', required: true },
-          { key: 'classroomId', label: 'Identificador da sala', required: true },
+          {
+            key: 'classroomId',
+            label: 'Sala',
+            kind: 'select',
+            required: true,
+            optionsSource: 'classrooms',
+          },
         ],
       },
       {
@@ -125,7 +138,13 @@ export const FEATURE_DEFINITIONS: Record<string, FeatureDefinition> = {
         ],
         fields: [
           { key: 'name', label: 'Nome da sala', required: true },
-          { key: 'schoolUnitId', label: 'Identificador da unidade', required: true },
+          {
+            key: 'schoolUnitId',
+            label: 'Unidade',
+            kind: 'select',
+            required: true,
+            optionsSource: 'schoolUnits',
+          },
           { key: 'capacity', label: 'Capacidade máxima', kind: 'number', required: true },
         ],
       },
@@ -175,8 +194,8 @@ export const FEATURE_DEFINITIONS: Record<string, FeatureDefinition> = {
     ],
     fields: [
       { key: 'recordDate', label: 'Data do registro', kind: 'date', required: true },
-      { key: 'classGroupId', label: 'Identificador da turma', required: true },
-      { key: 'staffMemberId', label: 'Identificador do profissional', required: true },
+      { key: 'classGroupId', label: 'Turma', kind: 'select', required: true, optionsSource: 'classGroups' },
+      { key: 'staffMemberId', label: 'Profissional', kind: 'select', required: true, optionsSource: 'staff' },
       { key: 'activities', label: 'Atividades e experiências', kind: 'textarea', required: true },
       { key: 'observations', label: 'Observações operacionais', kind: 'textarea' },
     ],

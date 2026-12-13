@@ -38,13 +38,29 @@ public class SchoolApplicationService {
     }
 
     @Transactional
+    public ClassroomView updateClassroom(long id, ClassroomRequest request) {
+        return view(service.updateClassroom(id, request.name(), request.capacity(), request.schoolUnitId()));
+    }
+
+    @Transactional
     public List<ClassGroupView> listClassGroups() {
         return service.groups().stream().map(this::view).toList();
     }
 
     @Transactional
+    public List<ClassGroupView> listActiveClassGroups() {
+        return service.activeGroups().stream().map(this::view).toList();
+    }
+
+    @Transactional
     public ClassGroupView createClassGroup(ClassGroupRequest request) {
         return view(service.createGroup(request.name(), request.educationalStage(), request.academicYear(),
+                request.capacity(), request.classroomId()));
+    }
+
+    @Transactional
+    public ClassGroupView updateClassGroup(long id, ClassGroupRequest request) {
+        return view(service.updateGroup(id, request.name(), request.educationalStage(), request.academicYear(),
                 request.capacity(), request.classroomId()));
     }
 

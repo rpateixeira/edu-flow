@@ -1,7 +1,8 @@
-import { Component, Injector, Type, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, Type, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin, Subscription } from 'rxjs';
 import { ApiRecord } from '../../core/models/api.models';
 import { ChildrenApiService } from '../../core/services/children-api.service';
 import { DailyRecordsApiService } from '../../core/services/daily-records-api.service';
@@ -63,6 +64,8 @@ export class ResourcePageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
   private readonly messages = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
+  private linkLoadSubscription?: Subscription;
   private service: ResourceClient | null = null;
   editingId: string | number | null = null;
   private selectedChild: ApiRecord | null = null;
@@ -78,10 +81,16 @@ export class ResourcePageComponent {
   readonly profileVisible = signal(false);
   readonly linkVisible = signal(false);
   readonly linkSaving = signal(false);
+  readonly linkLoading = signal(false);
+  readonly linkReady = signal(false);
   readonly linkError = signal<string | null>(null);
   readonly guardianLoadError = signal<string | null>(null);
   readonly selectedRecord = signal<ApiRecord | null>(null);
   readonly guardianOptions = signal<ApiRecord[]>([]);
+  readonly schoolUnitOptions = signal<ApiRecord[]>([]);
+  readonly classroomOptions = signal<ApiRecord[]>([]);
+  readonly classGroupOptions = signal<ApiRecord[]>([]);
+  readonly staffOptions = signal<ApiRecord[]>([]);
   form = new FormRecord<FormControl<unknown>>({});
   readonly linkForm = new FormRecord<FormControl<unknown>>({
     guardianId: new FormControl<unknown>('', Validators.required),
@@ -142,6 +151,7 @@ export class ResourcePageComponent {
     this.submitted.set(false);
     this.error.set(null);
     this.buildForm();
+    this.loadRemoteOptions();
     this.dialogVisible.set(true);
   }
 
@@ -150,6 +160,7 @@ export class ResourcePageComponent {
     this.submitted.set(false);
     this.error.set(null);
     this.buildForm(record);
+    this.loadRemoteOptions();
     this.dialogVisible.set(true);
   }
 
@@ -163,10 +174,44 @@ export class ResourcePageComponent {
   }
 
   openGuardianLink(child: ApiRecord): void {
+    this.linkLoadSubscription?.unsubscribe();
     this.selectedChild = child;
     this.linkError.set(null);
+    this.guardianLoadError.set(null);
+    this.linkReady.set(false);
     this.linkForm.reset({ guardianId: '' });
     this.linkVisible.set(true);
+    const childId = child['id'];
+    if (childId === undefined) {
+      this.linkError.set('Não foi possível identificar a criança selecionada.');
+      return;
+    }
+    this.linkLoading.set(true);
+    this.linkLoadSubscription = forkJoin({
+      child: this.injector.get(ChildrenApiService).getChild(childId),
+      guardians: this.injector.get(GuardiansApiService).list(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.linkLoading.set(false)))
+      .subscribe({
+        next: ({ child: profile, guardians }) => {
+          this.guardianOptions.set(guardians);
+          const linked = Array.isArray(profile['guardians']) ? profile['guardians'] as ApiRecord[] : [];
+          const currentId = linked[0]?.['id'];
+          const current = guardians.find((guardian) => String(guardian['id']) === String(currentId));
+          this.linkForm.reset({ guardianId: current?.['id'] ?? '' });
+          this.linkReady.set(true);
+        },
+        error: (error: Error) => {
+          this.linkError.set(`Não foi possível carregar o vínculo atual: ${error.message}`);
+        },
+      });
+  }
+
+  setLinkVisible(visible: boolean): void {
+    this.linkVisible.set(visible);
+    if (!visible) {
+      this.linkLoadSubscription?.unsubscribe();
+    }
   }
 
   save(): void {
@@ -204,6 +249,9 @@ export class ResourcePageComponent {
   }
 
   linkGuardian(): void {
+    if (!this.linkReady() || this.linkLoading() || this.linkSaving()) {
+      return;
+    }
     const guardianId = this.linkForm.controls['guardianId']?.value;
     if (!this.selectedChild || !guardianId || this.linkForm.invalid) {
       this.linkForm.markAllAsTouched();
@@ -218,7 +266,7 @@ export class ResourcePageComponent {
     this.linkError.set(null);
     this.injector
       .get(ChildrenApiService)
-      .linkGuardian(childId, guardianId as string | number)
+      .replaceGuardian(childId, guardianId as string | number)
       .pipe(finalize(() => this.linkSaving.set(false)))
       .subscribe({
         next: () => {
@@ -305,6 +353,88 @@ export class ResourcePageComponent {
         error: (error: Error) => {
           this.guardianLoadError.set(error.message);
           this.guardianOptions.set([]);
+        },
+      });
+  }
+
+  private loadRemoteOptions(): void {
+    if (this.fields.some((field) => field.optionsSource === 'schoolUnits')) {
+      this.loadSchoolUnits();
+    }
+    if (this.fields.some((field) => field.optionsSource === 'classrooms')) {
+      this.loadClassrooms();
+    }
+    if (this.fields.some((field) => field.optionsSource === 'classGroups')) {
+      this.loadClassGroups();
+    }
+    if (this.fields.some((field) => field.optionsSource === 'staff')) {
+      this.loadStaff();
+    }
+  }
+
+  remoteOptions(field: FeatureField): unknown[] {
+    switch (field.optionsSource) {
+      case 'schoolUnits':
+        return this.schoolUnitOptions();
+      case 'classrooms':
+        return this.classroomOptions();
+      case 'classGroups':
+        return this.classGroupOptions();
+      case 'staff':
+        return this.staffOptions();
+      default:
+        return field.options ?? [];
+    }
+  }
+
+  private loadClassGroups(): void {
+    this.injector
+      .get(SchoolStructureApiService)
+      .listActiveClassGroups()
+      .subscribe({
+        next: (records) => this.classGroupOptions.set(records),
+        error: (error: Error) => {
+          this.classGroupOptions.set([]);
+          this.error.set(`Não foi possível carregar turmas: ${error.message}`);
+        },
+      });
+  }
+
+  private loadStaff(): void {
+    this.injector
+      .get(StaffApiService)
+      .list()
+      .subscribe({
+        next: (records) => this.staffOptions.set(records),
+        error: (error: Error) => {
+          this.staffOptions.set([]);
+          this.error.set(`Não foi possível carregar profissionais: ${error.message}`);
+        },
+      });
+  }
+
+  private loadClassrooms(): void {
+    this.injector
+      .get(SchoolStructureApiService)
+      .listClassrooms()
+      .subscribe({
+        next: (records) => this.classroomOptions.set(records),
+        error: (error: Error) => {
+          this.classroomOptions.set([]);
+          this.error.set(`Não foi possível carregar salas: ${error.message}`);
+        },
+      });
+  }
+
+  private loadSchoolUnits(): void {
+    this.injector
+      .get(SchoolStructureApiService)
+      .listUnits()
+      .subscribe({
+        next: (records) => this.schoolUnitOptions.set(records),
+        error: (error: Error) => {
+          this.schoolUnitOptions.set([]);
+          this.error.set(`Não foi possível carregar unidades: ${error.message}`);
         },
       });
   }

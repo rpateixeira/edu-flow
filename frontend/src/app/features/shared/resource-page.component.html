@@ -130,9 +130,10 @@
             @case ('select') {
               <p-select
                 [inputId]="'field-' + field.key"
-                [options]="field.options ?? []"
-                optionLabel="label"
-                optionValue="value"
+                [options]="remoteOptions(field)"
+                [optionLabel]="field.optionsSource === 'staff' ? 'fullName' : field.optionsSource ? 'name' : 'label'"
+                [optionValue]="field.optionsSource ? 'id' : 'value'"
+                [filter]="!!field.optionsSource"
                 placeholder="Selecione..."
                 [formControlName]="field.key"
               />
@@ -215,10 +216,11 @@
   <p-dialog
     header="Vincular responsável"
     [visible]="linkVisible()"
-    (visibleChange)="linkVisible.set($event)"
+    (visibleChange)="setLinkVisible($event)"
     [modal]="true"
     [draggable]="false"
-    [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }"
+    [style]="{ width: 'min(38rem, calc(100vw - 2rem))' }"
+    [contentStyle]="{ 'min-height': '12rem' }"
   >
     <form [formGroup]="linkForm" (ngSubmit)="linkGuardian()">
       @if (guardianLoadError()) {
@@ -228,11 +230,15 @@
         <label for="guardianId">Responsável *</label>
         <p-select
           inputId="guardianId"
+          appendTo="body"
+          scrollHeight="240px"
           [options]="guardianOptions()"
           optionLabel="fullName"
           optionValue="id"
           placeholder="Selecione o responsável"
           [filter]="true"
+          [loading]="linkLoading()"
+          [readonly]="linkLoading() || !linkReady() || linkSaving()"
           formControlName="guardianId"
         />
       </div>
@@ -240,8 +246,8 @@
         <p class="form-error" role="alert">{{ linkError() }}</p>
       }
       <div class="form-actions">
-        <p-button label="Cancelar" severity="secondary" [outlined]="true" type="button" (onClick)="linkVisible.set(false)" />
-        <p-button label="Vincular" icon="pi pi-link" type="submit" [loading]="linkSaving()" [disabled]="linkSaving()" />
+        <p-button label="Cancelar" severity="secondary" [outlined]="true" type="button" (onClick)="setLinkVisible(false)" />
+        <p-button label="Vincular" icon="pi pi-link" type="submit" [loading]="linkSaving()" [disabled]="linkSaving() || linkLoading() || !linkReady()" />
       </div>
     </form>
   </p-dialog>

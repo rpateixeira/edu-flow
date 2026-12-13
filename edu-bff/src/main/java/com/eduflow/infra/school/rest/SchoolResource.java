@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -56,10 +57,23 @@ public class SchoolResource {
                 .build();
     }
 
+    @PUT
+    @Path("/classrooms/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ClassroomView updateClassroom(@PathParam("id") long id, @Valid ClassroomRequest request) {
+        return school.updateClassroom(id, request);
+    }
+
     @GET
     @Path("/class-groups")
     public List<ClassGroupView> listClassGroups() {
         return school.listClassGroups();
+    }
+
+    @GET
+    @Path("/class-groups/active")
+    public List<ClassGroupView> listActiveClassGroups() {
+        return school.listActiveClassGroups();
     }
 
     @POST
@@ -68,6 +82,13 @@ public class SchoolResource {
     public Response createClassGroup(@Valid ClassGroupRequest request) {
         ClassGroupView group = school.createClassGroup(request);
         return Response.created(URI.create("/api/v1/class-groups/" + group.id())).entity(group).build();
+    }
+
+    @PUT
+    @Path("/class-groups/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ClassGroupView updateClassGroup(@PathParam("id") long id, @Valid ClassGroupRequest request) {
+        return school.updateClassGroup(id, request);
     }
 
     @POST

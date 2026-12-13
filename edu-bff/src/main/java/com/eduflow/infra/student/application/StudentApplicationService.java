@@ -43,6 +43,11 @@ public class StudentApplicationService {
     }
 
     @Transactional
+    public ChildView replaceGuardian(long childId, LinkGuardianRequest request) {
+        return view(service.replaceGuardian(childId, request.guardianId()));
+    }
+
+    @Transactional
     public GuardianView createGuardian(GuardianRequest request) {
         return view(service.createGuardian(request.fullName(), request.relationship(), request.phone(), request.email()));
     }

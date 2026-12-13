@@ -26,9 +26,14 @@ public interface SchoolRepository {
     List<Classroom> classrooms();
     Classroom classroom(long id);
     Classroom addClassroom(String name, int capacity, long unitId);
+    Classroom updateClassroom(long id, String name, int capacity, long unitId);
+    int largestGroupCapacity(long classroomId);
     List<Group> groups();
+    List<Group> activeGroups();
     Group group(long id);
     Group addGroup(String name, String stage, int year, int capacity, long classroomId);
+    Group groupForUpdate(long id);
+    Group updateGroup(long id, String name, String stage, int year, int capacity, long classroomId);
     List<Staff> staffMembers();
     Staff staff(long id);
     Staff addStaff(String name, String role, ActiveStatus status);

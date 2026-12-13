@@ -6,7 +6,9 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -258,6 +260,159 @@ class BusinessFlowsTest {
         assertEquals(3, ((Number) group.get("available")).intValue());
         given().get("/api/v1/dashboard/overview").then().statusCode(200);
         given().get("/api/v1/dashboard/enrollment-summary").then().statusCode(200);
+    }
+
+    @Test
+    void childGuardianCanBeReplacedWithoutDeletingGuardianRecords() {
+        long childId = createChild(true);
+        long otherChildId = createChild(true);
+        long oldGuardianId = given().get("/api/v1/children/{id}", childId)
+                .then().statusCode(200).extract().jsonPath().getLong("guardians[0].id");
+        long newGuardianId = given().get("/api/v1/children/{id}", otherChildId)
+                .then().statusCode(200).extract().jsonPath().getLong("guardians[0].id");
+
+        given().contentType(ContentType.JSON).body(Map.of("guardianId", newGuardianId))
+                .post("/api/v1/children/{id}/guardians", childId).then().statusCode(200)
+                .body("guardians", hasSize(2));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            given().contentType(ContentType.JSON).body(Map.of("guardianId", newGuardianId))
+                    .put("/api/v1/children/{id}/guardians", childId)
+                    .then().statusCode(200).body("guardians", hasSize(1))
+                    .body("guardians[0].id", equalTo((int) newGuardianId));
+        }
+        given().get("/api/v1/children/{id}", childId).then().statusCode(200)
+                .body("guardians", hasSize(1)).body("guardians[0].id", equalTo((int) newGuardianId));
+        given().get("/api/v1/guardians/{id}", oldGuardianId).then().statusCode(200);
+        given().get("/api/v1/children/{id}", otherChildId).then().statusCode(200)
+                .body("guardians[0].id", equalTo((int) newGuardianId));
+        long withoutGuardian = createChild(false);
+        given().contentType(ContentType.JSON).body(Map.of("guardianId", newGuardianId))
+                .put("/api/v1/children/{id}/guardians", withoutGuardian)
+                .then().statusCode(200).body("guardians", hasSize(1));
+    }
+
+    @Test
+    void invalidGuardianReplacementPreservesTheExistingLink() {
+        long childId = createChild(true);
+        long guardianId = given().get("/api/v1/children/{id}", childId)
+                .then().statusCode(200).extract().jsonPath().getLong("guardians[0].id");
+        given().contentType(ContentType.JSON).body(Map.of("guardianId", Long.MAX_VALUE))
+                .put("/api/v1/children/{id}/guardians", childId)
+                .then().statusCode(404).body("message", equalTo("Responsável não encontrado."));
+        given().contentType(ContentType.JSON).body(Map.of())
+                .put("/api/v1/children/{id}/guardians", childId).then().statusCode(400);
+        given().contentType(ContentType.JSON).body(Map.of("guardianId", guardianId))
+                .put("/api/v1/children/{id}/guardians", Long.MAX_VALUE)
+                .then().statusCode(404).body("message", equalTo("Criança não encontrada."));
+        given().get("/api/v1/children/{id}", childId).then().statusCode(200)
+                .body("guardians", hasSize(1)).body("guardians[0].id", equalTo((int) guardianId));
+    }
+
+    @Test
+    void activeClassGroupsEndpointExcludesInactiveGroupsWithoutChangingTheGeneralList() {
+        long activeId = createActiveGroup(4);
+        long inactiveId = id(given().contentType(ContentType.JSON)
+                .body(groupUpdate(createClassroom(), 4, academicYear))
+                .post("/api/v1/class-groups")
+                .then().statusCode(201).extract().response());
+        enroll(createChild(true), activeId).then().statusCode(201);
+
+        List<Map<String, Object>> activeGroups = given().get("/api/v1/class-groups/active")
+                .then().statusCode(200).extract().jsonPath().getList("");
+        assertTrue(activeGroups.stream()
+                .allMatch(group -> "ACTIVE".equals(group.get("status"))));
+        assertFalse(activeGroups.stream()
+                .anyMatch(group -> ((Number) group.get("id")).longValue() == inactiveId));
+        Map<String, Object> active = activeGroups.stream()
+                .filter(group -> ((Number) group.get("id")).longValue() == activeId)
+                .findFirst().orElseThrow();
+        assertEquals(1, ((Number) active.get("occupied")).intValue());
+        assertEquals(3, ((Number) active.get("available")).intValue());
+
+        given().get("/api/v1/class-groups").then().statusCode(200)
+                .body("id", hasItem((int) inactiveId));
+    }
+
+    @Test
+    void classGroupCanBeUpdatedAndChangesArePersisted() {
+        long groupId = createActiveGroup(4);
+        long classroomId = createClassroom();
+        Map<String, Object> request = groupUpdate(classroomId, 6, academicYear + 1);
+
+        given().contentType(ContentType.JSON).body(request)
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(200)
+                .body("id", equalTo((int) groupId))
+                .body("name", equalTo("Turma atualizada"))
+                .body("educationalStage", equalTo("Maternal"))
+                .body("academicYear", equalTo(academicYear + 1))
+                .body("capacity", equalTo(6))
+                .body("classroomId", equalTo((int) classroomId))
+                .body("status", equalTo("ACTIVE"))
+                .body("occupied", equalTo(0))
+                .body("available", equalTo(6));
+
+        Map<String, Object> saved = given().get("/api/v1/class-groups")
+                .then().statusCode(200).extract().jsonPath().<Map<String, Object>>getList("")
+                .stream().filter(group -> ((Number) group.get("id")).longValue() == groupId)
+                .findFirst().orElseThrow();
+        assertEquals("Turma atualizada", saved.get("name"));
+        assertEquals("Maternal", saved.get("educationalStage"));
+        assertEquals(academicYear + 1, ((Number) saved.get("academicYear")).intValue());
+        assertEquals(6, ((Number) saved.get("capacity")).intValue());
+        assertEquals(classroomId, ((Number) saved.get("classroomId")).longValue());
+        assertEquals("ACTIVE", saved.get("status"));
+    }
+
+    @Test
+    void classGroupUpdateRejectsMissingRecordsAndInvalidRequests() {
+        long groupId = createActiveGroup(4);
+        long classroomId = createClassroom();
+
+        given().contentType(ContentType.JSON).body(groupUpdate(classroomId, 4, academicYear))
+                .put("/api/v1/class-groups/{id}", Long.MAX_VALUE)
+                .then().statusCode(404).body("message", equalTo("Turma não encontrada."));
+        given().contentType(ContentType.JSON).body(groupUpdate(Long.MAX_VALUE, 4, academicYear))
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(404).body("message", equalTo("Sala não encontrada."));
+        given().contentType(ContentType.JSON).body(groupUpdate(classroomId, 21, academicYear))
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(409)
+                .body("message", equalTo("A capacidade da turma não pode exceder a capacidade da sala."));
+        given().contentType(ContentType.JSON).body(groupUpdate(classroomId, 0, academicYear))
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(400).body("code", equalTo("validation_error"));
+        given().contentType(ContentType.JSON).body(Map.of())
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(400).body("code", equalTo("validation_error"));
+    }
+
+    @Test
+    void classGroupUpdatePreservesActiveEnrollments() {
+        long groupId = createActiveGroup(4);
+        long classroomId = createClassroom();
+        enroll(createChild(true), groupId).then().statusCode(201);
+        enroll(createChild(true), groupId).then().statusCode(201);
+
+        given().contentType(ContentType.JSON).body(groupUpdate(classroomId, 1, academicYear))
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(409)
+                .body("message", equalTo("A capacidade da turma não pode ser menor que o número de matrículas ativas."));
+        given().contentType(ContentType.JSON).body(groupUpdate(classroomId, 4, academicYear + 1))
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(409)
+                .body("message", equalTo("Não é possível alterar o período letivo de uma turma com matrículas ativas."));
+        given().contentType(ContentType.JSON).body(groupUpdate(classroomId, 2, academicYear))
+                .put("/api/v1/class-groups/{id}", groupId)
+                .then().statusCode(200)
+                .body("status", equalTo("ACTIVE"))
+                .body("occupied", equalTo(2))
+                .body("available", equalTo(0));
+    }
+
+    private Map<String, Object> groupUpdate(long classroomId, int capacity, int year) {
+        return Map.of("name", "  Turma atualizada  ", "educationalStage", "  Maternal  ",
+                "academicYear", year, "capacity", capacity, "classroomId", classroomId);
     }
 
     private long createActiveGroup(int capacity) {

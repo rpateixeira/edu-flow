@@ -37,4 +37,22 @@ describe('ChildrenApiService', () => {
 
     expect(response).toEqual([{ id: 1 }]);
   });
+
+  it('loads the child profile with the current guardians', () => {
+    const profile = { id: 8, guardians: [{ id: 3, fullName: 'Responsável atual' }] };
+    let response: unknown;
+    service.getChild(8).subscribe((result) => (response = result));
+    const request = http.expectOne('http://localhost:8080/api/v1/children/8');
+    expect(request.request.method).toBe('GET');
+    request.flush(profile);
+    expect(response).toEqual(profile);
+  });
+
+  it('uses PUT to replace the guardian instead of adding another link', () => {
+    service.replaceGuardian(8, 4).subscribe();
+    const request = http.expectOne('http://localhost:8080/api/v1/children/8/guardians');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ guardianId: 4 });
+    request.flush({ id: 8, guardians: [{ id: 4 }] });
+  });
 });
