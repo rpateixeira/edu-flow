@@ -1,0 +1,390 @@
+.dashboard-heading {
+  align-items: flex-end;
+  margin-bottom: 1.65rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  color: #7770dc;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.dashboard-heading .wave {
+  color: #f0ad51;
+  font-size: 1.25rem;
+  vertical-align: 0.12em;
+}
+
+.date-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #e8ebf2;
+  border-radius: 10px;
+  background: #fff;
+  color: #7a849a;
+  font-size: 0.77rem;
+  text-transform: capitalize;
+}
+
+.date-pill .pi {
+  color: #7a72dc;
+}
+
+.dashboard-error {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #f4dadd;
+  border-radius: 12px;
+  background: #fff7f7;
+  color: #bd3945;
+}
+
+.dashboard-error > i {
+  font-size: 1.1rem;
+}
+
+.dashboard-error div {
+  display: grid;
+  flex: 1;
+  gap: 0.2rem;
+}
+
+.dashboard-error strong {
+  font-size: 0.82rem;
+}
+
+.dashboard-error span {
+  color: #8c6b70;
+  font-size: 0.75rem;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.metric-card {
+  display: grid;
+  min-height: 145px;
+  gap: 0.75rem;
+  padding: 1.15rem 1.2rem;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(22 35 65 / 8%);
+}
+
+.metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.metric-top > span:first-child {
+  color: #748097;
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+.metric-icon,
+.quick-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+}
+
+.violet {
+  background: #f0efff;
+  color: #7068dd;
+}
+
+.amber {
+  background: #fff4e3;
+  color: #d8963f;
+}
+
+.blue {
+  background: #eaf3ff;
+  color: #5292db;
+}
+
+.green {
+  background: #e8f7ef;
+  color: #42a675;
+}
+
+.pink {
+  background: #fff0f3;
+  color: #d87c97;
+}
+
+.orange {
+  background: #fff1e8;
+  color: #d98a52;
+}
+
+.metric-value {
+  color: #27344b;
+  font-size: 1.75rem;
+  font-weight: 720;
+  letter-spacing: -0.05em;
+}
+
+.metric-detail {
+  color: #a0a8b8;
+  font-size: 0.72rem;
+}
+
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.occupancy-panel,
+.quick-panel {
+  min-height: 340px;
+  padding: 1.3rem 1.35rem;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: #2d3951;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.panel-heading p {
+  margin: 0.35rem 0 0;
+  color: #98a1b1;
+  font-size: 0.74rem;
+}
+
+.panel-heading > a {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+  color: #7f899e;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.quick-heading-icon {
+  color: #c5a15b;
+  font-size: 1rem;
+}
+
+.occupancy-content {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.3rem, 3vw, 3rem);
+}
+
+.chart-wrap {
+  position: relative;
+  width: min(230px, 52%);
+  height: 210px;
+}
+
+.chart-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.chart-center strong {
+  color: #2c3850;
+  font-size: 1.3rem;
+}
+
+.chart-center span {
+  color: #9aa3b3;
+  font-size: 0.68rem;
+}
+
+.chart-legend {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 150px;
+}
+
+.chart-legend > div {
+  display: grid;
+  grid-template-columns: 9px 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: #7b8599;
+  font-size: 0.72rem;
+}
+
+.chart-legend > div strong {
+  color: #34415a;
+  font-size: 0.75rem;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.occupied {
+  background: #7168e8;
+}
+
+.legend-dot.available {
+  background: #d7d9fb;
+}
+
+.chart-legend a {
+  margin-top: 0.35rem;
+  color: #675fd3;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.chart-legend a .pi {
+  margin-left: 0.35rem;
+  font-size: 0.65rem;
+}
+
+.panel-empty {
+  display: grid;
+  min-height: 220px;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  color: #9ba4b5;
+  font-size: 0.78rem;
+}
+
+.panel-empty .pi {
+  font-size: 1.4rem;
+}
+
+.quick-panel {
+  padding-bottom: 0.75rem;
+}
+
+.quick-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.1rem;
+  border-top: 1px solid #f0f2f6;
+  color: inherit;
+  text-decoration: none;
+}
+
+.quick-link > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 0.24rem;
+}
+
+.quick-link strong {
+  color: #3a465e;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.quick-link small {
+  color: #9ba4b4;
+  font-size: 0.68rem;
+}
+
+.quick-link > .pi-angle-right {
+  color: #a9b0bd;
+  font-size: 0.75rem;
+}
+
+.quick-link:hover strong {
+  color: #5e55d6;
+}
+
+@media (max-width: 1100px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .metric-grid {
+    gap: 0.7rem;
+  }
+
+  .metric-card {
+    min-height: 130px;
+    padding: 0.9rem;
+  }
+
+  .metric-top > span:first-child {
+    font-size: 0.7rem;
+  }
+
+  .metric-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .occupancy-panel,
+  .quick-panel {
+    padding: 1rem;
+  }
+
+  .occupancy-content {
+    gap: 0.5rem;
+  }
+
+  .chart-legend {
+    min-width: 128px;
+  }
+
+  .dashboard-error {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-error p-button {
+    margin-left: 1.9rem;
+  }
+}

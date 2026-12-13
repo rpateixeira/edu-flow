@@ -1,0 +1,112 @@
+<section class="page-heading">
+  <div>
+    <h1>Matrículas</h1>
+    <p>Matricule, transfira e acompanhe o histórico das crianças.</p>
+  </div>
+</section>
+
+@if (error()) {
+  <div class="state-message state-error" role="alert">
+    <i class="pi pi-exclamation-circle"></i><strong>Não foi possível carregar os dados</strong>
+    <span>{{ error() }}</span>
+    <p-button label="Tentar novamente" icon="pi pi-refresh" severity="secondary" (onClick)="load()" />
+  </div>
+} @else {
+  <section class="surface-card enrollment-flow">
+    <div class="flow-title"><span class="flow-icon"><i class="pi pi-file-edit"></i></span><div><h2>Nova matrícula</h2><p>Preencha as etapas para reservar a vaga da criança.</p></div></div>
+    <div class="steps" aria-label="Etapas da matrícula">
+      <span class="step step-active"><b>1</b> Criança</span><i class="pi pi-angle-right"></i>
+      <span class="step"><b>2</b> Período</span><i class="pi pi-angle-right"></i>
+      <span class="step"><b>3</b> Turma e vagas</span><i class="pi pi-angle-right"></i>
+      <span class="step"><b>4</b> Confirmar</span>
+    </div>
+
+    @if (loading()) {
+      <div class="flow-skeleton"><p-skeleton height="2.8rem" /><p-skeleton height="2.8rem" /><p-skeleton height="2.8rem" /></div>
+    } @else {
+      <form [formGroup]="enrollmentForm" (ngSubmit)="requestEnrollment()">
+        <div class="enrollment-fields">
+          <div class="field">
+            <label for="enrollment-child">Criança *</label>
+            <p-select
+              inputId="enrollment-child"
+              [options]="children()"
+              optionLabel="fullName"
+              optionValue="id"
+              [filter]="true"
+              placeholder="Selecione a criança"
+              formControlName="childId"
+            />
+            @if (enrollmentForm.controls.childId.touched && enrollmentForm.controls.childId.invalid) { <small class="field-error">Selecione uma criança.</small> }
+          </div>
+          <div class="field">
+            <label for="enrollment-year">Período letivo *</label>
+            <p-inputnumber inputId="enrollment-year" [useGrouping]="false" [min]="2000" [max]="2100" formControlName="academicYear" />
+          </div>
+          <div class="field">
+            <label for="enrollment-group">Turma *</label>
+            <p-select
+              inputId="enrollment-group"
+              [options]="classGroups()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Selecione a turma"
+              formControlName="classGroupId"
+            />
+            @if (enrollmentForm.controls.classGroupId.touched && enrollmentForm.controls.classGroupId.invalid) { <small class="field-error">Selecione uma turma.</small> }
+          </div>
+        </div>
+
+        <div class="availability-row">
+          <p-button label="Consultar vagas" icon="pi pi-search" severity="secondary" [outlined]="true" type="button" (onClick)="checkAvailability()" />
+          @if (availableSeats() !== null) {
+            <div class="availability-result" [class.no-seats]="availableSeats() === 0">
+              <i [class]="availableSeats() === 0 ? 'pi pi-exclamation-circle' : 'pi pi-check-circle'"></i>
+              <span>{{ availableSeats() }} vaga(s) disponível(is). A confirmação final é validada pelo servidor.</span>
+            </div>
+          }
+        </div>
+        @if (availabilityError()) { <p class="form-error" role="alert">{{ availabilityError() }}</p> }
+
+        <div class="flow-footer">
+          <span><i class="pi pi-info-circle"></i> A criança precisa ter um responsável vinculado.</span>
+          <p-button label="Confirmar matrícula" icon="pi pi-check" type="submit" [loading]="saving()" [disabled]="saving() || !checkedAvailability()" />
+        </div>
+      </form>
+    }
+  </section>
+
+  <section class="surface-card history-card">
+    <div class="history-heading"><div><h2>Histórico de matrículas</h2><p>Consulte situações, transferências e cancelamentos.</p></div><span class="history-count">{{ enrollments().length }} registros</span></div>
+    @if (loading()) {
+      <div class="flow-skeleton"><p-skeleton height="2.8rem" /><p-skeleton height="2.8rem" /></div>
+    } @else if (enrollments().length === 0) {
+      <div class="state-message"><i class="pi pi-inbox"></i><strong>Nenhuma matrícula registrada</strong><span>As matrículas realizadas aparecerão aqui.</span></div>
+    } @else {
+      <p-table [value]="enrollments()" [rowHover]="true" [tableStyle]="{ 'min-width': '42rem' }">
+        <ng-template #header><tr><th scope="col">Criança</th><th scope="col">Período</th><th scope="col">Turma</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></ng-template>
+        <ng-template #body let-enrollment>
+          <tr>
+            <td>{{ childName(enrollment.childId) }}</td><td>{{ enrollment.academicYear }}</td><td>{{ classGroupName(enrollment.classGroupId) }}</td>
+            <td><p-tag [value]="statusLabel(enrollment.status)" [severity]="statusSeverity(enrollment.status)" /></td>
+            <td class="history-actions">
+              @if (enrollment.status === 'ACTIVE') {
+                <p-button label="Transferir" icon="pi pi-arrow-right-arrow-left" severity="secondary" [text]="true" (onClick)="openTransfer(enrollment)" />
+                <p-button label="Cancelar" icon="pi pi-times" severity="danger" [text]="true" (onClick)="cancel(enrollment)" />
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+}
+
+<p-dialog header="Transferir matrícula" [visible]="transferVisible()" (visibleChange)="transferVisible.set($event)" [modal]="true" [draggable]="false" [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }">
+  <form [formGroup]="transferForm" (ngSubmit)="transfer()">
+    <div class="field"><label for="transfer-year">Período letivo *</label><p-inputnumber inputId="transfer-year" [useGrouping]="false" [min]="2000" [max]="2100" formControlName="academicYear" /></div>
+    <div class="field"><label for="transfer-group">Nova turma *</label><p-select inputId="transfer-group" [options]="classGroups()" optionLabel="name" optionValue="id" placeholder="Selecione a turma de destino" formControlName="classGroupId" /></div>
+    @if (transferError()) { <p class="form-error" role="alert">{{ transferError() }}</p> }
+    <div class="form-actions"><p-button label="Voltar" severity="secondary" [outlined]="true" type="button" (onClick)="transferVisible.set(false)" /><p-button label="Confirmar transferência" icon="pi pi-check" type="submit" [loading]="transferSaving()" [disabled]="transferSaving()" /></div>
+  </form>
+</p-dialog>

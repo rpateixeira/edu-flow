@@ -1,0 +1,66 @@
+<div class="application-shell">
+  <aside class="sidebar" [class.sidebar-open]="menuOpen()">
+    <a class="brand" routerLink="/dashboard" (click)="closeMenu()" aria-label="EduFlow, início">
+      <span class="brand-mark"><i class="pi pi-sparkles" aria-hidden="true"></i></span>
+      <span class="brand-copy"><strong>EduFlow</strong><small>Gestão escolar</small></span>
+    </a>
+
+    <div class="menu-caption">MENU PRINCIPAL</div>
+    <nav aria-label="Navegação principal">
+      @for (item of navigation; track item.route) {
+        <a
+          class="navigation-link"
+          [routerLink]="item.route"
+          routerLinkActive="navigation-link-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >
+          <i [class]="item.icon" aria-hidden="true"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="support-icon"><i class="pi pi-question-circle" aria-hidden="true"></i></div>
+      <div><strong>Precisa de ajuda?</strong><small>Fale com o suporte</small></div>
+      <i class="pi pi-angle-right support-chevron" aria-hidden="true"></i>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button class="sidebar-backdrop" type="button" aria-label="Fechar menu" (click)="closeMenu()"></button>
+  }
+
+  <main class="main-column">
+    <header class="topbar">
+      <button
+        class="mobile-menu"
+        type="button"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <i class="pi pi-bars" aria-hidden="true"></i>
+      </button>
+      <div class="breadcrumbs"><span>EduFlow</span><i class="pi pi-angle-right"></i><strong>Gestão escolar</strong></div>
+      <div class="topbar-actions">
+        <span class="current-date">{{ todayLabel }}</span>
+        <button class="icon-button" type="button" aria-label="Notificações">
+          <i class="pi pi-bell" aria-hidden="true"></i><span class="notification-dot"></span>
+        </button>
+        <div class="user-profile" aria-label="Perfil da secretaria">
+          <span class="user-avatar">SE</span>
+          <span class="user-copy"><strong>Secretaria</strong><small>Administradora</small></span>
+          <i class="pi pi-chevron-down profile-chevron" aria-hidden="true"></i>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <ng-content />
+    </div>
+  </main>
+</div>
+<p-toast position="top-right" />
+<p-confirmdialog />

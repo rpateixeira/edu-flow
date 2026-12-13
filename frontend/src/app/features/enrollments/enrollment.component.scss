@@ -1,0 +1,218 @@
+.enrollment-flow,
+.history-card {
+  padding: 1.4rem 1.5rem;
+}
+
+.flow-title {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.flow-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0efff;
+  color: #6b63d9;
+}
+
+.flow-title h2,
+.history-heading h2 {
+  margin: 0;
+  color: #29364e;
+  font-size: 0.98rem;
+}
+
+.flow-title p,
+.history-heading p {
+  margin: 0.3rem 0 0;
+  color: #909aae;
+  font-size: 0.76rem;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.7rem 0 1.55rem;
+  padding: 0.8rem 1rem;
+  border-radius: 11px;
+  background: #f8f8fc;
+  color: #9ba4b4;
+  font-size: 0.73rem;
+}
+
+.steps > .pi {
+  color: #c1c6d1;
+  font-size: 0.68rem;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.step b {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #dfe2eb;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.65rem;
+}
+
+.step-active {
+  color: #6259d4;
+  font-weight: 650;
+}
+
+.step-active b {
+  border-color: #7068dd;
+  background: #7068dd;
+  color: #fff;
+}
+
+.enrollment-fields {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1.2fr;
+  gap: 1rem;
+}
+
+.enrollment-fields .field {
+  margin-bottom: 0.25rem;
+}
+
+.enrollment-fields p-select,
+.enrollment-fields p-inputnumber,
+.field p-inputnumber,
+.field p-select {
+  width: 100%;
+}
+
+.availability-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.availability-result {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #32835f;
+  font-size: 0.78rem;
+}
+
+.availability-result.no-seats {
+  color: #bd3945;
+}
+
+.form-error {
+  margin: 0.65rem 0 0;
+  color: #bd3945;
+  font-size: 0.82rem;
+}
+
+.flow-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.3rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #edf0f5;
+}
+
+.flow-footer > span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #929bad;
+  font-size: 0.73rem;
+}
+
+.flow-footer > span .pi {
+  color: #7d74dc;
+}
+
+.history-card {
+  margin-top: 1rem;
+}
+
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.history-count {
+  color: #929bad;
+  font-size: 0.73rem;
+}
+
+.history-actions {
+  white-space: nowrap;
+}
+
+.flow-skeleton {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 0;
+}
+
+.state-error strong {
+  color: #bd3945;
+}
+
+@media (max-width: 760px) {
+  .enrollment-fields {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .steps {
+    gap: 0.4rem;
+    justify-content: space-between;
+    padding: 0.7rem 0.5rem;
+    font-size: 0.65rem;
+  }
+
+  .step {
+    gap: 0.25rem;
+  }
+
+  .flow-footer,
+  .availability-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .history-actions p-button {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .enrollment-flow,
+  .history-card {
+    padding: 1rem;
+  }
+
+  .steps > .pi {
+    display: none;
+  }
+
+  .step {
+    flex-direction: column;
+  }
+}

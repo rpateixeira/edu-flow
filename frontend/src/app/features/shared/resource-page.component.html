@@ -1,0 +1,248 @@
+@if (definition(); as page) {
+  <section class="page-heading">
+    <div>
+      <h1>{{ page.title }}</h1>
+      <p>{{ page.description }}</p>
+    </div>
+    <p-button label="Cadastrar" icon="pi pi-plus" (onClick)="openCreate()" />
+  </section>
+
+  @if (page.sections; as sections) {
+    <div class="section-tabs" role="tablist" aria-label="Seções da estrutura escolar">
+      @for (section of sections; track section.endpoint) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeSection()?.endpoint === section.endpoint"
+          [class.section-tab-active]="activeSection()?.endpoint === section.endpoint"
+          (click)="selectSection(section)"
+        >
+          {{ section.label }}
+        </button>
+      }
+    </div>
+  }
+
+  <section class="surface-card list-card">
+    <div class="table-toolbar">
+      <div>
+        <strong class="list-title">{{ activeSection()?.label ?? page.title }}</strong>
+        <span class="record-count">{{ filteredItems().length }} registros</span>
+      </div>
+      <input
+        pInputText
+        class="table-search"
+        type="search"
+        aria-label="Buscar registros"
+        placeholder="Buscar..."
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    @if (loading()) {
+      <div class="loading-rows" aria-label="Carregando registros">
+        @for (row of [1, 2, 3, 4]; track row) {
+          <p-skeleton height="2.8rem" />
+        }
+      </div>
+    } @else if (error()) {
+      <div class="state-message error-state" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <strong>Não foi possível carregar os dados</strong>
+        <span>{{ error() }}</span>
+        <p-button label="Tentar novamente" icon="pi pi-refresh" severity="secondary" (onClick)="load()" />
+      </div>
+    } @else if (filteredItems().length === 0) {
+      <div class="state-message">
+        <i class="pi pi-inbox" aria-hidden="true"></i>
+        <strong>{{ searchTerm() ? 'Nenhum resultado encontrado' : 'Ainda não há registros' }}</strong>
+        <span>{{ searchTerm() ? 'Tente outra busca.' : 'Cadastre o primeiro registro para começar.' }}</span>
+      </div>
+    } @else {
+      <p-table [value]="filteredItems()" [rowHover]="true" [tableStyle]="{ 'min-width': '38rem' }">
+        <ng-template #header>
+          <tr>
+            @for (column of columns; track column.key) {
+              <th scope="col">{{ column.label }}</th>
+            }
+            <th scope="col" class="actions-heading">Ações</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-record>
+          <tr>
+            @for (column of columns; track column.key) {
+              <td>
+                @if (column.status) {
+                  <p-tag [value]="formatStatus(record[column.key])" [severity]="severity(record[column.key])" />
+                } @else {
+                  {{ displayValue(record, column.key) }}
+                }
+              </td>
+            }
+            <td class="row-actions">
+              <p-button
+                icon="pi pi-eye"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [attr.aria-label]="'Consultar ' + page.singular"
+                (onClick)="openProfile(record)"
+              />
+              <p-button
+                icon="pi pi-pencil"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [attr.aria-label]="'Editar ' + page.singular"
+                (onClick)="openEdit(record)"
+              />
+              @if (page.service === 'children') {
+                <p-button
+                  icon="pi pi-link"
+                  severity="secondary"
+                  [text]="true"
+                  [rounded]="true"
+                  aria-label="Vincular responsável"
+                  (onClick)="openGuardianLink(record)"
+                />
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+
+  <p-dialog
+    [header]="(editingId === null ? 'Cadastrar ' : 'Editar ') + page.singular"
+    [visible]="dialogVisible()"
+    (visibleChange)="dialogVisible.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: 'min(38rem, calc(100vw - 2rem))' }"
+  >
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @for (field of fields; track field.key) {
+        <div class="field">
+          <label [for]="'field-' + field.key">{{ field.label }}{{ field.required ? ' *' : '' }}</label>
+          @switch (field.kind) {
+            @case ('select') {
+              <p-select
+                [inputId]="'field-' + field.key"
+                [options]="field.options ?? []"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Selecione..."
+                [formControlName]="field.key"
+              />
+            }
+            @case ('date') {
+              <p-datepicker
+                [inputId]="'field-' + field.key"
+                [showIcon]="true"
+                [showButtonBar]="true"
+                dateFormat="dd/mm/yy"
+                [formControlName]="field.key"
+              />
+            }
+            @case ('textarea') {
+              <textarea
+                pTextarea
+                [id]="'field-' + field.key"
+                rows="3"
+                [autoResize]="true"
+                [formControlName]="field.key"
+              ></textarea>
+            }
+            @default {
+              <input
+                pInputText
+                [id]="'field-' + field.key"
+                [type]="field.kind === 'number' ? 'number' : field.kind === 'email' ? 'email' : 'text'"
+                [formControlName]="field.key"
+              />
+            }
+          }
+          @if (fieldInvalid(field)) {
+            <small class="field-error">{{ fieldError(field) }}</small>
+          }
+        </div>
+      }
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
+      <div class="form-actions">
+        <p-button label="Cancelar" severity="secondary" [outlined]="true" type="button" (onClick)="dialogVisible.set(false)" />
+        <p-button label="Salvar" icon="pi pi-check" type="submit" [loading]="saving()" [disabled]="saving()" />
+      </div>
+    </form>
+  </p-dialog>
+
+  <p-dialog
+    header="Perfil"
+    [visible]="profileVisible()"
+    (visibleChange)="profileVisible.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: 'min(40rem, calc(100vw - 2rem))' }"
+  >
+    @if (selectedRecord(); as record) {
+      <p-tabs value="details">
+        <p-tablist>
+          <p-tab value="details">Dados</p-tab>
+          <p-tab value="school">Informações escolares</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+          <p-tabpanel value="details">
+            <div class="profile-grid">
+              @for (column of columns; track column.key) {
+                <div><small>{{ column.label }}</small><strong>{{ displayValue(record, column.key) }}</strong></div>
+              }
+            </div>
+          </p-tabpanel>
+          <p-tabpanel value="school">
+            <div class="profile-grid">
+              <div><small>Turma</small><strong>{{ displayValue(record, 'classGroupName') }}</strong></div>
+              <div><small>Situação da matrícula</small><strong>{{ formatStatus(record['enrollmentStatus']) }}</strong></div>
+            </div>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
+    }
+  </p-dialog>
+
+  <p-dialog
+    header="Vincular responsável"
+    [visible]="linkVisible()"
+    (visibleChange)="linkVisible.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }"
+  >
+    <form [formGroup]="linkForm" (ngSubmit)="linkGuardian()">
+      @if (guardianLoadError()) {
+        <p class="form-error" role="alert">Não foi possível carregar responsáveis: {{ guardianLoadError() }}</p>
+      }
+      <div class="field">
+        <label for="guardianId">Responsável *</label>
+        <p-select
+          inputId="guardianId"
+          [options]="guardianOptions()"
+          optionLabel="fullName"
+          optionValue="id"
+          placeholder="Selecione o responsável"
+          [filter]="true"
+          formControlName="guardianId"
+        />
+      </div>
+      @if (linkError()) {
+        <p class="form-error" role="alert">{{ linkError() }}</p>
+      }
+      <div class="form-actions">
+        <p-button label="Cancelar" severity="secondary" [outlined]="true" type="button" (onClick)="linkVisible.set(false)" />
+        <p-button label="Vincular" icon="pi pi-link" type="submit" [loading]="linkSaving()" [disabled]="linkSaving()" />
+      </div>
+    </form>
+  </p-dialog>
+}

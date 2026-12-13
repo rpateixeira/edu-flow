@@ -1,0 +1,70 @@
+<section class="page-heading dashboard-heading">
+  <div>
+    <span class="eyebrow">PAINEL ADMINISTRATIVO</span>
+    <h1>Bom dia! <span class="wave">✦</span></h1>
+    <p>Acompanhe os principais indicadores da sua escola.</p>
+  </div>
+  <div class="date-pill"><i class="pi pi-calendar" aria-hidden="true"></i>{{ todayLabel }}</div>
+</section>
+
+@if (error()) {
+  <div class="dashboard-error" role="alert">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    <div><strong>Não foi possível carregar os indicadores</strong><span>{{ error() }}</span></div>
+    <p-button label="Tentar novamente" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="load()" />
+  </div>
+}
+
+<section class="metric-grid" aria-label="Indicadores da escola">
+  @for (metric of metrics(); track metric.label) {
+    <a class="metric-card surface-card" [routerLink]="metric.route">
+      <div class="metric-top">
+        <span>{{ metric.label }}</span>
+        <span class="metric-icon" [class]="'metric-icon ' + metric.color"><i [class]="metric.icon"></i></span>
+      </div>
+      @if (loading()) {
+        <p-skeleton width="5rem" height="2.1rem" />
+      } @else {
+        <strong class="metric-value">{{ formatMetric(metric) }}</strong>
+      }
+      <span class="metric-detail">{{ metric.detail }}</span>
+    </a>
+  }
+</section>
+
+<section class="dashboard-panels">
+  <article class="surface-card occupancy-panel">
+    <div class="panel-heading">
+      <div><h2>Ocupação das turmas</h2><p>Visão geral das vagas disponíveis</p></div>
+      <a routerLink="/school-structure" aria-label="Ver turmas"><i class="pi pi-arrow-up-right"></i></a>
+    </div>
+    @if (loading()) {
+      <p-skeleton width="100%" height="13rem" />
+    } @else if (error()) {
+      <div class="panel-empty"><i class="pi pi-chart-pie"></i><span>Indicadores indisponíveis.</span></div>
+    } @else {
+      <div class="occupancy-content">
+        <div class="chart-wrap">
+          <p-chart type="doughnut" [data]="chartData()" [options]="chartOptions" />
+          <div class="chart-center"><strong>{{ overview()?.classOccupancy ?? 0 }}%</strong><span>ocupação</span></div>
+        </div>
+        <div class="chart-legend">
+          <div><span class="legend-dot occupied"></span><span>Vagas ocupadas</span><strong>{{ overview()?.classOccupancy ?? 0 }}</strong></div>
+          <div><span class="legend-dot available"></span><span>Vagas disponíveis</span><strong>{{ overview()?.availablePlaces ?? 0 }}</strong></div>
+          <a routerLink="/school-structure">Ver turmas <i class="pi pi-arrow-right"></i></a>
+        </div>
+      </div>
+    }
+  </article>
+
+  <article class="surface-card quick-panel">
+    <div class="panel-heading">
+      <div><h2>Acesso rápido</h2><p>Atalhos para tarefas comuns</p></div>
+      <i class="pi pi-bolt quick-heading-icon"></i>
+    </div>
+    <a class="quick-link" routerLink="/children"><span class="quick-icon violet"><i class="pi pi-user-plus"></i></span><span><strong>Cadastrar criança</strong><small>Adicionar ao cadastro escolar</small></span><i class="pi pi-angle-right"></i></a>
+    <a class="quick-link" routerLink="/enrollments"><span class="quick-icon blue"><i class="pi pi-file-edit"></i></span><span><strong>Nova matrícula</strong><small>Iniciar processo de matrícula</small></span><i class="pi pi-angle-right"></i></a>
+    <a class="quick-link" routerLink="/attendance"><span class="quick-icon green"><i class="pi pi-calendar-plus"></i></span><span><strong>Registrar frequência</strong><small>Marcar presença da turma</small></span><i class="pi pi-angle-right"></i></a>
+    <a class="quick-link" routerLink="/daily-records"><span class="quick-icon amber"><i class="pi pi-book"></i></span><span><strong>Diário de rotina</strong><small>Registrar atividades do dia</small></span><i class="pi pi-angle-right"></i></a>
+  </article>
+</section>

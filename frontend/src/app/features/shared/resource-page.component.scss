@@ -1,0 +1,106 @@
+.list-card {
+  padding: 1.15rem 1.25rem 0.75rem;
+}
+
+.list-title {
+  display: block;
+  color: #29364e;
+  font-size: 0.95rem;
+}
+
+.record-count {
+  display: block;
+  margin-top: 0.25rem;
+  color: #929bad;
+  font-size: 0.75rem;
+}
+
+.loading-rows {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.7rem 0 1.2rem;
+}
+
+.actions-heading {
+  width: 7rem;
+  text-align: right;
+}
+
+.row-actions {
+  min-width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.section-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin: -0.3rem 0 1.1rem;
+  padding: 0.3rem;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e8ebf2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.section-tabs button {
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #778198;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.section-tabs .section-tab-active {
+  background: #f0efff;
+  color: #5e55d6;
+  font-weight: 650;
+}
+
+.error-state strong {
+  color: #bd3945;
+}
+
+.form-error {
+  margin: 0.5rem 0;
+  color: #bd3945;
+  font-size: 0.85rem;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  padding: 1.25rem 0.2rem;
+}
+
+.profile-grid div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.profile-grid small {
+  color: #8a94a8;
+  font-size: 0.74rem;
+}
+
+.profile-grid strong {
+  color: #34415a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .list-card {
+    padding: 0.9rem 0.75rem 0.6rem;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}

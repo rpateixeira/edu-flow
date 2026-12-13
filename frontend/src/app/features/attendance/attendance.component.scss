@@ -1,0 +1,148 @@
+.attendance-selector,
+.attendance-list {
+  padding: 1.35rem 1.45rem;
+}
+
+.selector-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.selector-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf3ff;
+  color: #528fd1;
+}
+
+.selector-heading h2,
+.attendance-list-heading h2 {
+  margin: 0;
+  color: #2d3951;
+  font-size: 0.97rem;
+}
+
+.selector-heading p,
+.attendance-list-heading p {
+  margin: 0.3rem 0 0;
+  color: #929bad;
+  font-size: 0.75rem;
+}
+
+.selector-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.75fr) minmax(220px, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1.3rem;
+}
+
+.selector-form .field {
+  margin-bottom: 0;
+}
+
+.selector-form p-datepicker,
+.selector-form p-select {
+  width: 100%;
+}
+
+.form-error {
+  margin: 0.8rem 0 0;
+  color: #bd3945;
+  font-size: 0.82rem;
+}
+
+.attendance-error strong {
+  color: #bd3945;
+}
+
+.attendance-list {
+  margin-top: 1rem;
+}
+
+.attendance-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.quick-actions input {
+  width: 13rem;
+}
+
+.child-name {
+  color: #34415a;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.status-cell {
+  width: 15rem;
+}
+
+.status-cell p-select {
+  width: 100%;
+}
+
+.observation-input {
+  width: 100%;
+}
+
+.attendance-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #edf0f5;
+  color: #929bad;
+  font-size: 0.75rem;
+}
+
+.attendance-footer > div {
+  display: flex;
+  gap: 0.65rem;
+}
+
+@media (max-width: 760px) {
+  .selector-form {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-list-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .quick-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .quick-actions input {
+    width: 100%;
+  }
+
+  .attendance-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .attendance-footer > div {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

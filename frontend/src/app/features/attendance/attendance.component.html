@@ -1,0 +1,64 @@
+<section class="page-heading">
+  <div><h1>Frequência</h1><p>Registre presenças e ausências de forma simples e rápida.</p></div>
+</section>
+
+@if (error()) {
+  <div class="state-message attendance-error" role="alert">
+    <i class="pi pi-exclamation-circle"></i><strong>Não foi possível carregar as turmas</strong><span>{{ error() }}</span>
+    <p-button label="Tentar novamente" icon="pi pi-refresh" severity="secondary" (onClick)="loadReferences()" />
+  </div>
+} @else {
+  <section class="surface-card attendance-selector">
+    <div class="selector-heading"><span class="selector-icon"><i class="pi pi-calendar-check"></i></span><div><h2>Iniciar chamada</h2><p>Escolha a data e a turma para listar as crianças matriculadas.</p></div></div>
+    <form [formGroup]="attendanceForm" (ngSubmit)="startSession()" class="selector-form">
+      <div class="field"><label for="attendance-date">Data *</label><p-datepicker inputId="attendance-date" [showIcon]="true" dateFormat="dd/mm/yy" [maxDate]="today" formControlName="attendanceDate" /></div>
+      <div class="field"><label for="attendance-group">Turma *</label><p-select inputId="attendance-group" [options]="classGroups()" optionLabel="name" optionValue="id" placeholder="Selecione a turma" formControlName="classGroupId" /></div>
+      <p-button label="Iniciar chamada" icon="pi pi-arrow-right" type="submit" [loading]="opening()" [disabled]="loading() || opening()" />
+    </form>
+    @if (sessionError()) { <p class="form-error" role="alert">{{ sessionError() }}</p> }
+  </section>
+
+  @if (sessionId(); as activeSessionId) {
+    <section class="surface-card attendance-list">
+      <div class="attendance-list-heading">
+        <div><h2>Chamada da turma</h2><p>{{ marks().length }} crianças · sessão #{{ activeSessionId }}</p></div>
+        <div class="quick-actions">
+          <input pInputText type="search" aria-label="Buscar criança" placeholder="Buscar criança..." [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" />
+          <p-button label="Todos presentes" icon="pi pi-check-circle" severity="success" [outlined]="true" [disabled]="sessionClosed()" (onClick)="markAllPresent()" />
+        </div>
+      </div>
+      @if (marks().length === 0) {
+        <div class="state-message"><i class="pi pi-users"></i><strong>Nenhuma criança para registrar</strong><span>Confira se há matrículas ativas nesta turma.</span></div>
+      } @else {
+        <p-table [value]="filteredMarks()" [rowHover]="true" [tableStyle]="{ 'min-width': '48rem' }">
+          <ng-template #header><tr><th scope="col">Criança</th><th scope="col">Situação</th><th scope="col">Observação breve</th></tr></ng-template>
+          <ng-template #body let-mark>
+            <tr>
+              <td><strong class="child-name">{{ mark.child.fullName }}</strong></td>
+              <td class="status-cell">
+                <p-select
+                  [options]="statusOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [ngModel]="mark.attendanceStatus"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="sessionClosed()"
+                  placeholder="Marcar situação"
+                  (ngModelChange)="setStatus(mark.child.id, $event)"
+                />
+              </td>
+              <td><input pInputText class="observation-input" type="text" maxlength="160" [disabled]="sessionClosed()" [value]="mark.observation" (input)="setObservation(mark.child.id, $any($event.target).value)" aria-label="Observação breve" /></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+      <div class="attendance-footer">
+        <span>{{ allMarked() ? 'Todas as crianças foram marcadas.' : 'Marque a situação de cada criança antes de salvar.' }}</span>
+        <div>
+          <p-button label="Salvar frequência" icon="pi pi-save" [loading]="saving()" [disabled]="saving() || sessionClosed() || !allMarked()" (onClick)="saveAttendance()" />
+          <p-button label="Encerrar sessão" icon="pi pi-lock" severity="secondary" [outlined]="true" [loading]="closing()" [disabled]="closing() || sessionClosed() || !allMarked()" (onClick)="closeSession()" />
+        </div>
+      </div>
+    </section>
+  }
+}
