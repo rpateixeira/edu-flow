@@ -17,6 +17,8 @@ A API fica em `http://localhost:8080/api/v1`. O Swagger UI fica em `http://local
 
 O banco H2 em memória é recriado na inicialização e populado por `src/main/resources/db/seed.sql`. O script contém dados fictícios básicos de unidade, salas, turmas, equipe, crianças, responsáveis, matrículas, frequência e diário. CORS está liberado apenas para `localhost:4200` e `127.0.0.1:4200`, usados pelo frontend local.
 
+Para acesso pela rede local, `../start-lan.sh` configura automaticamente a origem adicional permitida via `EDUFLOW_LAN_ORIGIN`, usando o IP detectado e a porta 4200. Ao iniciar o backend manualmente, defina essa variável, por exemplo: `EDUFLOW_LAN_ORIGIN=http://192.168.15.4:4200 ./mvnw quarkus:dev`. Origens não configuradas continuam bloqueadas.
+
 ## Testes
 
 ```shell
