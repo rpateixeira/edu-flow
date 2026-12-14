@@ -1,8 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin, finalize } from 'rxjs';
+import { forkJoin, finalize, Subscription } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { ApiId, ClassGroupRecord, ChildRecord, EnrollmentRecord } from '../../core/models/api.models';
+import { ApiId, ApiRecord, ClassGroupRecord, ChildRecord, EnrollmentRecord } from '../../core/models/api.models';
 import { ChildrenApiService } from '../../core/services/children-api.service';
 import { EnrollmentsApiService } from '../../core/services/enrollments-api.service';
 import { SchoolStructureApiService } from '../../core/services/school-structure-api.service';
@@ -38,6 +39,9 @@ export class EnrollmentComponent {
   private readonly enrollmentsApi = inject(EnrollmentsApiService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly messages = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
+  private availabilityRequest?: Subscription;
+  private checkedChild: ApiRecord | null = null;
 
   readonly children = signal<ChildRecord[]>([]);
   readonly classGroups = signal<ClassGroupRecord[]>([]);
@@ -46,6 +50,7 @@ export class EnrollmentComponent {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly checkedAvailability = signal(false);
+  readonly checkingAvailability = signal(false);
   readonly availabilityError = signal<string | null>(null);
   readonly transferVisible = signal(false);
   readonly transferSaving = signal(false);
@@ -67,10 +72,13 @@ export class EnrollmentComponent {
     classGroupId: new FormControl<ApiId | null>(null, Validators.required),
   });
   readonly availableSeats = computed(() => {
+    if (!this.checkedAvailability()) {
+      return null;
+    }
     const groupId = this.enrollmentForm.controls.classGroupId.value;
     const year = this.enrollmentForm.controls.academicYear.value;
     const group = this.classGroups().find((item) => String(item.id) === String(groupId));
-    if (!group || !this.checkedAvailability()) {
+    if (!group) {
       return null;
     }
     const occupied = this.enrollments().filter(
@@ -84,12 +92,10 @@ export class EnrollmentComponent {
 
   constructor() {
     this.load();
-    this.enrollmentForm.controls.classGroupId.valueChanges.subscribe(() => {
+    this.enrollmentForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.availabilityRequest?.unsubscribe();
       this.checkedAvailability.set(false);
-      this.availabilityError.set(null);
-    });
-    this.enrollmentForm.controls.academicYear.valueChanges.subscribe(() => {
-      this.checkedAvailability.set(false);
+      this.checkedChild = null;
       this.availabilityError.set(null);
     });
   }
@@ -114,30 +120,79 @@ export class EnrollmentComponent {
   }
 
   checkAvailability(): void {
-    const groupId = this.enrollmentForm.controls.classGroupId.value;
-    const year = this.enrollmentForm.controls.academicYear.value;
-    if (!groupId || !year) {
-      this.availabilityError.set('Selecione uma turma e um período letivo para consultar as vagas.');
+    if (this.saving()) {
       return;
     }
-    const group = this.classGroups().find((item) => String(item.id) === String(groupId));
-    if (!group) {
-      this.availabilityError.set('A turma selecionada não foi encontrada.');
-      return;
-    }
-    if (group.status !== 'ACTIVE') {
-      this.availabilityError.set('Esta turma não está ativa e não pode receber matrículas.');
-      return;
-    }
-    if (!Number.isFinite(Number(group.capacity)) || Number(group.capacity) < 1) {
-      this.availabilityError.set('A turma não possui uma capacidade válida para novas matrículas.');
-      return;
-    }
+    this.availabilityRequest?.unsubscribe();
+    this.checkedAvailability.set(false);
+    this.checkedChild = null;
     this.availabilityError.set(null);
-    this.checkedAvailability.set(true);
+    this.enrollmentForm.markAllAsTouched();
+    const { childId, classGroupId, academicYear } = this.enrollmentForm.getRawValue();
+    if (this.enrollmentForm.invalid || !childId || !classGroupId || !Number.isInteger(academicYear)) {
+      this.availabilityError.set('Selecione uma criança, uma turma e um período letivo válido para consultar as vagas.');
+      return;
+    }
+    if (academicYear < new Date().getFullYear()) {
+      this.availabilityError.set('O período letivo informado já foi encerrado.');
+      return;
+    }
+    this.checkingAvailability.set(true);
+    this.availabilityRequest = forkJoin({
+      classGroups: this.schoolApi.list(),
+      enrollments: this.enrollmentsApi.list(),
+      child: this.childrenApi.getChild(childId),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.checkingAvailability.set(false)))
+      .subscribe({
+        next: ({ classGroups, enrollments, child }) => {
+          this.classGroups.set(classGroups);
+          this.enrollments.set(enrollments);
+          const group = classGroups.find((item) => String(item.id) === String(classGroupId));
+          if (!group) {
+            this.availabilityError.set('A turma selecionada não foi encontrada.');
+            return;
+          }
+          if (group.status !== 'ACTIVE') {
+            this.availabilityError.set('Esta turma não está ativa e não pode receber matrículas.');
+            return;
+          }
+          if (!Number.isFinite(Number(group.capacity)) || Number(group.capacity) < 1) {
+            this.availabilityError.set('A turma não possui uma capacidade válida para novas matrículas.');
+            return;
+          }
+          if (child['status'] === 'INACTIVE') {
+            this.availabilityError.set('Crianças inativas não podem receber matrícula.');
+            return;
+          }
+          if (!Array.isArray(child['guardians']) || child['guardians'].length === 0) {
+            this.availabilityError.set('A criança precisa ter ao menos um responsável vinculado antes da matrícula.');
+            return;
+          }
+          const duplicate = enrollments.some((enrollment) =>
+            String(enrollment.childId) === String(childId) &&
+            String(enrollment.classGroupId) === String(classGroupId) &&
+            Number(enrollment.academicYear) === academicYear &&
+            enrollment.status === 'ACTIVE',
+          );
+          if (duplicate) {
+            this.availabilityError.set('Esta criança já possui matrícula ativa nesta turma e período.');
+            return;
+          }
+          this.checkedChild = child;
+          this.checkedAvailability.set(true);
+          if (this.availableSeats() === 0) {
+            this.availabilityError.set('Não há vagas disponíveis nesta turma para o período selecionado.');
+          }
+        },
+        error: (error: Error) => this.availabilityError.set(error.message),
+      });
   }
 
   requestEnrollment(): void {
+    if (this.saving() || this.checkingAvailability()) {
+      return;
+    }
     this.enrollmentForm.markAllAsTouched();
     if (this.enrollmentForm.invalid || this.availableSeats() === null) {
       return;
@@ -147,7 +202,7 @@ export class EnrollmentComponent {
       return;
     }
     const childId = this.enrollmentForm.controls.childId.value;
-    const child = this.children().find((item) => String(item.id) === String(childId));
+    const child = this.checkedChild;
     if (!child) {
       this.availabilityError.set('Selecione uma criança cadastrada.');
       return;
@@ -163,17 +218,14 @@ export class EnrollmentComponent {
       this.availabilityError.set('Esta criança já possui matrícula ativa nesta turma e período.');
       return;
     }
-    if (child['hasGuardian'] === false || child['guardiansCount'] === 0) {
-      this.availabilityError.set('A criança precisa ter ao menos um responsável vinculado antes da matrícula.');
-      return;
-    }
+    const payload = this.enrollmentForm.getRawValue();
     this.confirmation.confirm({
       header: 'Confirmar matrícula',
-      message: `Deseja confirmar a matrícula de ${child.fullName} nesta turma? A API validará novamente as regras e a capacidade.`,
+      message: `Deseja confirmar a matrícula de ${child['fullName']} nesta turma? A API validará novamente as regras e a capacidade.`,
       icon: 'pi pi-check-circle',
       acceptLabel: 'Confirmar matrícula',
       rejectLabel: 'Voltar',
-      accept: () => this.createEnrollment(),
+      accept: () => this.createEnrollment(payload),
     });
   }
 
@@ -269,8 +321,10 @@ export class EnrollmentComponent {
     return statusSeverity(value);
   }
 
-  private createEnrollment(): void {
-    const payload = this.enrollmentForm.getRawValue();
+  private createEnrollment(payload: { childId: ApiId | null; classGroupId: ApiId | null; academicYear: number }): void {
+    if (this.saving()) {
+      return;
+    }
     this.saving.set(true);
     this.availabilityError.set(null);
     this.enrollmentsApi

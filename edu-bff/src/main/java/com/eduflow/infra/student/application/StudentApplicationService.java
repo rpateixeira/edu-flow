@@ -53,6 +53,11 @@ public class StudentApplicationService {
     }
 
     @Transactional
+    public GuardianView updateGuardian(long id, GuardianRequest request) {
+        return view(service.updateGuardian(id, request.fullName(), request.relationship(), request.phone(), request.email()));
+    }
+
+    @Transactional
     public List<GuardianListItem> searchGuardians() {
         return service.guardians().stream()
                 .map(guardian -> new GuardianListItem(guardian.id(), guardian.name(), guardian.relationship())).toList();

@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -41,5 +42,11 @@ public class GuardiansResource {
     @Path("/{id}")
     public GuardianView get(@PathParam("id") long id) {
         return students.getGuardian(id);
+    }
+
+    @PUT
+    @Path("/{id}")
+    public GuardianView update(@PathParam("id") long id, @Valid GuardianRequest request) {
+        return students.updateGuardian(id, request);
     }
 }

@@ -66,6 +66,14 @@ public final class StudentService {
         return guardian(id);
     }
 
+    public Guardian updateGuardian(long id, String name, String relationship, String phone, String email) {
+        guardian(id);
+        String validName = DomainRules.validName(name, "O responsável");
+        repository.updateGuardian(id, validName, relationship.trim(), phone.trim(),
+                email == null ? null : email.trim());
+        return guardian(id);
+    }
+
     public List<GuardianSummary> guardians() {
         return repository.guardians();
     }

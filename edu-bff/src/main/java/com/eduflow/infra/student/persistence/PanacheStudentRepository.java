@@ -69,6 +69,15 @@ public class PanacheStudentRepository implements StudentRepository {
     }
 
     @Override
+    public void updateGuardian(long id, String name, String relationship, String phone, String email) {
+        GuardianEntity entity = GuardianEntity.findById(id);
+        entity.fullName = name;
+        entity.relationship = relationship;
+        entity.phone = phone;
+        entity.email = email;
+    }
+
+    @Override
     public boolean linkGuardian(long childId, long guardianId) {
         ChildEntity child = ChildEntity.findById(childId);
         GuardianEntity guardian = GuardianEntity.findById(guardianId);

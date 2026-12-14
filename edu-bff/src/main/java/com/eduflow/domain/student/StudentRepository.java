@@ -23,6 +23,7 @@ public interface StudentRepository {
     long addChild(String name, LocalDate birthDate, ActiveStatus status);
     void updateChild(long id, String name, LocalDate birthDate, ActiveStatus status);
     long addGuardian(String name, String relationship, String phone, String email);
+    void updateGuardian(long id, String name, String relationship, String phone, String email);
     boolean linkGuardian(long childId, long guardianId);
     void replaceGuardian(long childId, long guardianId);
 }

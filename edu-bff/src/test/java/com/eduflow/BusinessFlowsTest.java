@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -14,6 +15,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -260,6 +262,80 @@ class BusinessFlowsTest {
         assertEquals(3, ((Number) group.get("available")).intValue());
         given().get("/api/v1/dashboard/overview").then().statusCode(200);
         given().get("/api/v1/dashboard/enrollment-summary").then().statusCode(200);
+    }
+
+    @Test
+    void guardianCanBeUpdatedWithoutChangingChildLinks() {
+        long childId = createChild(true);
+        long guardianId = given().get("/api/v1/children/{id}", childId)
+                .then().statusCode(200).extract().jsonPath().getLong("guardians[0].id");
+
+        given().contentType(ContentType.JSON)
+                .body(Map.of("fullName", "  Responsável atualizado  ", "relationship", "  Pai  ",
+                        "phone", "  61988887777  ", "email", "pai@example.com"))
+                .put("/api/v1/guardians/{id}", guardianId)
+                .then().statusCode(200)
+                .body("id", equalTo((int) guardianId))
+                .body("fullName", equalTo("Responsável atualizado"))
+                .body("relationship", equalTo("Pai"))
+                .body("phone", equalTo("61988887777"))
+                .body("email", equalTo("pai@example.com"))
+                .body("children", hasSize(1))
+                .body("children[0].id", equalTo((int) childId));
+
+        given().get("/api/v1/guardians/{id}", guardianId).then().statusCode(200)
+                .body("fullName", equalTo("Responsável atualizado"))
+                .body("relationship", equalTo("Pai"))
+                .body("phone", equalTo("61988887777"))
+                .body("email", equalTo("pai@example.com"))
+                .body("children[0].id", equalTo((int) childId));
+        given().get("/api/v1/children/{id}", childId).then().statusCode(200)
+                .body("guardians", hasSize(1))
+                .body("guardians[0].id", equalTo((int) guardianId))
+                .body("guardians[0].fullName", equalTo("Responsável atualizado"))
+                .body("guardians[0].relationship", equalTo("Pai"));
+        given().get("/api/v1/guardians").then().statusCode(200)
+                .body("fullName", hasItem("Responsável atualizado"));
+    }
+
+    @Test
+    void guardianUpdateAllowsAnOptionalEmail() {
+        long guardianId = id(given().contentType(ContentType.JSON)
+                .body(Map.of("fullName", "Responsável sem vínculo", "relationship", "Mãe",
+                        "phone", "61999990000", "email", "mae@example.com"))
+                .post("/api/v1/guardians").then().statusCode(201).extract().response());
+        given().contentType(ContentType.JSON)
+                .body(Map.of("fullName", "Responsável sem vínculo", "relationship", "Mãe",
+                        "phone", "61999990000"))
+                .put("/api/v1/guardians/{id}", guardianId)
+                .then().statusCode(200).body("email", nullValue()).body("children", hasSize(0));
+        given().get("/api/v1/guardians/{id}", guardianId)
+                .then().statusCode(200).body("email", nullValue());
+    }
+
+    @Test
+    void guardianUpdateRejectsMissingRecordsAndInvalidRequestsWithoutPartialChanges() {
+        long childId = createChild(true);
+        long guardianId = given().get("/api/v1/children/{id}", childId)
+                .then().statusCode(200).extract().jsonPath().getLong("guardians[0].id");
+        String originalName = given().get("/api/v1/guardians/{id}", guardianId)
+                .then().statusCode(200).extract().path("fullName");
+        Map<String, String> valid = Map.of("fullName", "Responsável atualizado",
+                "relationship", "Pai", "phone", "61999990000", "email", "pai@example.com");
+        given().contentType(ContentType.JSON).body(valid)
+                .put("/api/v1/guardians/{id}", Long.MAX_VALUE)
+                .then().statusCode(404).body("message", equalTo("Responsável não encontrado."));
+        for (String field : List.of("fullName", "relationship", "phone", "email")) {
+            Map<String, String> invalid = new HashMap<>(valid);
+            invalid.put(field, field.equals("email") ? "email-invalido" : " ");
+            given().contentType(ContentType.JSON).body(invalid)
+                    .put("/api/v1/guardians/{id}", guardianId)
+                    .then().statusCode(400).body("code", equalTo("validation_error"));
+        }
+        given().contentType(ContentType.JSON).body(Map.of())
+                .put("/api/v1/guardians/{id}", guardianId).then().statusCode(400);
+        given().get("/api/v1/guardians/{id}", guardianId).then().statusCode(200)
+                .body("fullName", equalTo(originalName)).body("children[0].id", equalTo((int) childId));
     }
 
     @Test

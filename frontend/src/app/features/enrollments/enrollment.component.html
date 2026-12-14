@@ -58,7 +58,7 @@
         </div>
 
         <div class="availability-row">
-          <p-button label="Consultar vagas" icon="pi pi-search" severity="secondary" [outlined]="true" type="button" (onClick)="checkAvailability()" />
+          <p-button label="Consultar vagas" icon="pi pi-search" severity="secondary" [outlined]="true" type="button" [loading]="checkingAvailability()" [disabled]="checkingAvailability() || saving()" (onClick)="checkAvailability()" />
           @if (availableSeats() !== null) {
             <div class="availability-result" [class.no-seats]="availableSeats() === 0">
               <i [class]="availableSeats() === 0 ? 'pi pi-exclamation-circle' : 'pi pi-check-circle'"></i>
@@ -70,7 +70,7 @@
 
         <div class="flow-footer">
           <span><i class="pi pi-info-circle"></i> A criança precisa ter um responsável vinculado.</span>
-          <p-button label="Confirmar matrícula" icon="pi pi-check" type="submit" [loading]="saving()" [disabled]="saving() || !checkedAvailability()" />
+          <p-button label="Confirmar matrícula" icon="pi pi-check" type="submit" [loading]="saving()" [disabled]="saving() || checkingAvailability() || !checkedAvailability() || availableSeats() === null || availableSeats() === 0 || enrollmentForm.invalid" />
         </div>
       </form>
     }
