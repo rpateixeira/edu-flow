@@ -49,6 +49,17 @@
               ],
               "outputHashing": "all"
             },
+            "lan": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.lan.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -60,6 +71,10 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "lan": {
+              "buildTarget": "frontend:build:lan",
+              "proxyConfig": "proxy.lan.json"
+            },
             "production": {
               "buildTarget": "frontend:build:production"
             },
