@@ -7,74 +7,81 @@ import com.eduflow.infra.school.persistence.ClassGroupEntity;
 import com.eduflow.infra.school.persistence.StaffAssignmentEntity;
 import com.eduflow.infra.school.persistence.StaffMemberEntity;
 import com.eduflow.infra.student.persistence.ChildEntity;
-import jakarta.enterprise.context.ApplicationScoped;
+import com.eduflow.infra.shared.persistence.JpaQueries;
+import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
 
-@ApplicationScoped
-public class PanacheDailyRecordRepository implements DailyRecordRepository {
+@Repository
+public class JpaDailyRecordRepository implements DailyRecordRepository {
+    private final JpaQueries jpa;
+
+    public JpaDailyRecordRepository(JpaQueries jpa) {
+        this.jpa = jpa;
+    }
+
     @Override
     public Person group(long id) {
-        ClassGroupEntity group = ClassGroupEntity.findById(id);
+        ClassGroupEntity group = jpa.find(ClassGroupEntity.class, id);
         return group == null ? null : new Person(group.id, group.status);
     }
 
     @Override
     public Person staff(long id) {
-        StaffMemberEntity staff = StaffMemberEntity.findById(id);
+        StaffMemberEntity staff = jpa.find(StaffMemberEntity.class, id);
         return staff == null ? null : new Person(staff.id, staff.status);
     }
 
     @Override
     public Person child(long id) {
-        ChildEntity child = ChildEntity.findById(id);
+        ChildEntity child = jpa.find(ChildEntity.class, id);
         return child == null ? null : new Person(child.id, child.status);
     }
 
     @Override
     public boolean assigned(long staffId, long groupId) {
-        return StaffAssignmentEntity.count("staffMember.id = ?1 and classGroup.id = ?2", staffId, groupId) > 0;
+        return jpa.count(StaffAssignmentEntity.class, "staffMember.id = ?1 and classGroup.id = ?2", staffId, groupId) > 0;
     }
 
     @Override
     public boolean enrolled(long childId, long groupId, LocalDate date) {
-        return EnrollmentEntity.count("child.id = ?1 and classGroup.id = ?2 and status = ?3 and enrollmentDate <= ?4",
+        return jpa.count(EnrollmentEntity.class, "child.id = ?1 and classGroup.id = ?2 and status = ?3 and enrollmentDate <= ?4",
                 childId, groupId, EnrollmentStatus.ACTIVE, date) > 0;
     }
 
     @Override
     public List<ClassRecord> classRecords() {
-        return DailyClassRecordEntity.<DailyClassRecordEntity>list("order by recordDate desc, id desc")
+        return jpa.list(DailyClassRecordEntity.class, "order by recordDate desc, id desc")
                 .stream().map(this::classRecord).toList();
     }
 
     @Override
     public List<ChildNote> childNotes(long childId) {
-        return ChildDailyNoteEntity.<ChildDailyNoteEntity>list("child.id = ?1 order by recordDate desc, id desc", childId)
+        return jpa.list(ChildDailyNoteEntity.class, "child.id = ?1 order by recordDate desc, id desc", childId)
                 .stream().map(this::childNote).toList();
     }
 
     @Override
     public ClassRecord addClassRecord(long groupId, long staffId, LocalDate date, String activities, String observations) {
         DailyClassRecordEntity entity = new DailyClassRecordEntity();
-        entity.classGroup = ClassGroupEntity.findById(groupId);
-        entity.staffMember = StaffMemberEntity.findById(staffId);
+        entity.classGroup = jpa.find(ClassGroupEntity.class, groupId);
+        entity.staffMember = jpa.find(StaffMemberEntity.class, staffId);
         entity.recordDate = date;
         entity.activities = activities;
         entity.observations = observations;
-        entity.persist();
+        jpa.persist(entity);
         return classRecord(entity);
     }
 
     @Override
     public ChildNote addChildNote(long childId, long groupId, long staffId, LocalDate date, String description) {
         ChildDailyNoteEntity entity = new ChildDailyNoteEntity();
-        entity.child = ChildEntity.findById(childId);
-        entity.classGroup = ClassGroupEntity.findById(groupId);
-        entity.staffMember = StaffMemberEntity.findById(staffId);
+        entity.child = jpa.find(ChildEntity.class, childId);
+        entity.classGroup = jpa.find(ClassGroupEntity.class, groupId);
+        entity.staffMember = jpa.find(StaffMemberEntity.class, staffId);
         entity.recordDate = date;
         entity.description = description;
-        entity.persist();
+        jpa.persist(entity);
         return childNote(entity);
     }
 

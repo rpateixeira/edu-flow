@@ -21,7 +21,7 @@ import java.time.LocalDate;
         uniqueConstraints = @UniqueConstraint(columnNames = {"class_group_id", "attendance_date"}))
 public class AttendanceSessionEntity extends BaseEntity {
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "class_group_id", nullable = false)
     public ClassGroupEntity classGroup;
 

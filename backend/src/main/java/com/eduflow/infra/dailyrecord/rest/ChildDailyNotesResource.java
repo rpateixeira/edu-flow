@@ -1,38 +1,36 @@
 package com.eduflow.infra.dailyrecord.rest;
 
 import com.eduflow.infra.dailyrecord.application.DailyRecordApplicationService;
+import com.eduflow.infra.shared.rest.RestResponses;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.ChildDailyNoteRequest;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.ChildDailyNoteView;
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import java.net.URI;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Path("/api/v1/children/{childId}/daily-notes")
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping("/api/v1/children/{childId}/daily-notes")
 public class ChildDailyNotesResource {
-    @Inject
-    DailyRecordApplicationService records;
+    private final DailyRecordApplicationService records;
 
-    @GET
-    public List<ChildDailyNoteView> list(@PathParam("childId") long childId) {
+    public ChildDailyNotesResource(DailyRecordApplicationService records) {
+        this.records = records;
+    }
+
+    @GetMapping
+    public List<ChildDailyNoteView> list(@PathVariable("childId") long childId) {
         return records.childNotes(childId);
     }
 
-    @POST
-    public Response create(@PathParam("childId") long childId, @Valid ChildDailyNoteRequest request) {
+    @PostMapping
+    public ResponseEntity<ChildDailyNoteView> create(@PathVariable("childId") long childId, @Valid @RequestBody ChildDailyNoteRequest request) {
         ChildDailyNoteView note = records.addChildNote(childId, request);
-        return Response.created(URI.create("/api/v1/children/" + childId + "/daily-notes/" + note.id()))
-                .entity(note)
-                .build();
+        return RestResponses.created("/api/v1/children/" + childId + "/daily-notes/" + note.id(), note);
     }
 }

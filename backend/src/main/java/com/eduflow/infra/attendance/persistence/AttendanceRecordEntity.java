@@ -20,12 +20,12 @@ import jakarta.validation.constraints.NotNull;
         uniqueConstraints = @UniqueConstraint(columnNames = {"attendance_session_id", "child_id"}))
 public class AttendanceRecordEntity extends BaseEntity {
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "attendance_session_id", nullable = false)
     public AttendanceSessionEntity attendanceSession;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "child_id", nullable = false)
     public ChildEntity child;
 

@@ -6,17 +6,15 @@ import com.eduflow.domain.dashboard.DashboardService;
 import com.eduflow.domain.enrollment.EnrollmentRepository;
 import com.eduflow.domain.school.SchoolRepository;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.*;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-@ApplicationScoped
+@Service
 public class DashboardApplicationService {
     private final DashboardService service;
 
-    @Inject
     public DashboardApplicationService(EnrollmentRepository enrollments, SchoolRepository school, AttendanceRepository attendance) {
         service = new DashboardService(enrollments, school, attendance);
     }

@@ -1,8 +1,5 @@
 package com.eduflow.infra.shared.rest;
 
-import io.quarkus.test.junit.QuarkusIntegrationTest;
-
-@QuarkusIntegrationTest
+/** Executed by maven-failsafe-plugin during "verify", after the application jar has been packaged. */
 class GreetingResourceIT extends GreetingResourceTest {
-    // Execute the same tests but in packaged mode.
 }

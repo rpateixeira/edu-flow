@@ -1,52 +1,48 @@
 package com.eduflow.infra.student.rest;
 
-import com.eduflow.infra.shared.rest.dto.ApiDtos.GuardianRequest;
+import com.eduflow.infra.shared.rest.RestResponses;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.GuardianListItem;
+import com.eduflow.infra.shared.rest.dto.ApiDtos.GuardianRequest;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.GuardianView;
 import com.eduflow.infra.student.application.StudentApplicationService;
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.PUT;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import java.net.URI;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Path("/api/v1/guardians")
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping("/api/v1/guardians")
 public class GuardiansResource {
-    @Inject
-    StudentApplicationService students;
+    private final StudentApplicationService students;
 
-    @GET
+    public GuardiansResource(StudentApplicationService students) {
+        this.students = students;
+    }
+
+    @GetMapping
     public List<GuardianListItem> list() {
         return students.searchGuardians();
     }
 
-    @POST
-    public Response create(@Valid GuardianRequest request) {
+    @PostMapping
+    public ResponseEntity<GuardianView> create(@Valid @RequestBody GuardianRequest request) {
         GuardianView guardian = students.createGuardian(request);
-        return Response.created(URI.create("/api/v1/guardians/" + guardian.id()))
-                .entity(guardian)
-                .build();
+        return RestResponses.created("/api/v1/guardians/" + guardian.id(), guardian);
     }
 
-    @GET
-    @Path("/{id}")
-    public GuardianView get(@PathParam("id") long id) {
+    @GetMapping("/{id}")
+    public GuardianView get(@PathVariable("id") long id) {
         return students.getGuardian(id);
     }
 
-    @PUT
-    @Path("/{id}")
-    public GuardianView update(@PathParam("id") long id, @Valid GuardianRequest request) {
+    @PutMapping("/{id}")
+    public GuardianView update(@PathVariable("id") long id, @Valid @RequestBody GuardianRequest request) {
         return students.updateGuardian(id, request);
     }
 }

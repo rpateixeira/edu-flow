@@ -24,7 +24,7 @@ public class ClassroomEntity extends BaseEntity {
     public Integer capacity;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "school_unit_id", nullable = false)
     public SchoolUnitEntity schoolUnit;
 }

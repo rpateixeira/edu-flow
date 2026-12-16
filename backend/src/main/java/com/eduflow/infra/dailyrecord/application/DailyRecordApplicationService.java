@@ -3,16 +3,14 @@ package com.eduflow.infra.dailyrecord.application;
 import com.eduflow.domain.dailyrecord.DailyRecordRepository;
 import com.eduflow.domain.dailyrecord.DailyRecordService;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.*;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
-@ApplicationScoped
+@Service
 public class DailyRecordApplicationService {
     private final DailyRecordService service;
 
-    @Inject
     public DailyRecordApplicationService(DailyRecordRepository repository) {
         service = new DailyRecordService(repository);
     }

@@ -1,64 +1,60 @@
 package com.eduflow.infra.student.rest;
 
 import com.eduflow.domain.shared.DomainException;
+import com.eduflow.infra.shared.rest.RestResponses;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.ChildListItem;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.ChildRequest;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.ChildView;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.LinkGuardianRequest;
 import com.eduflow.infra.student.application.StudentApplicationService;
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.PUT;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import java.net.URI;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Path("/api/v1/children")
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping("/api/v1/children")
 public class ChildrenResource {
-    @Inject
-    StudentApplicationService students;
+    private final StudentApplicationService students;
 
-    @GET
+    public ChildrenResource(StudentApplicationService students) {
+        this.students = students;
+    }
+
+    @GetMapping
     public List<ChildListItem> search() {
         return students.searchChildren();
     }
 
-    @POST
-    public Response register(@Valid ChildRequest request) {
+    @PostMapping
+    public ResponseEntity<ChildView> register(@Valid @RequestBody ChildRequest request) {
         ChildView child = students.registerChild(request);
-        return Response.created(URI.create("/api/v1/children/" + child.id())).entity(child).build();
+        return RestResponses.created("/api/v1/children/" + child.id(), child);
     }
 
-    @GET
-    @Path("/{id}")
-    public ChildView get(@PathParam("id") long id) {
+    @GetMapping("/{id}")
+    public ChildView get(@PathVariable("id") long id) {
         return students.getChildProfile(id);
     }
 
-    @PUT
-    @Path("/{id}")
-    public ChildView update(@PathParam("id") long id, @Valid ChildRequest request) {
+    @PutMapping("/{id}")
+    public ChildView update(@PathVariable("id") long id, @Valid @RequestBody ChildRequest request) {
         return students.updateChild(id, request);
     }
 
-    @PUT
-    @Path("/{id}/guardians")
-    public ChildView replaceGuardian(@PathParam("id") long id, @Valid LinkGuardianRequest request) {
+    @PutMapping("/{id}/guardians")
+    public ChildView replaceGuardian(@PathVariable("id") long id, @Valid @RequestBody LinkGuardianRequest request) {
         return students.replaceGuardian(id, request);
     }
 
-    @POST
-    @Path("/{id}/guardians")
-    public ChildView linkGuardian(@PathParam("id") long id, @Valid LinkGuardianRequest request) {
+    @PostMapping("/{id}/guardians")
+    public ChildView linkGuardian(@PathVariable("id") long id, @Valid @RequestBody LinkGuardianRequest request) {
         if (request.guardianId() == null) {
             throw DomainException.badRequest("O identificador do responsável é obrigatório.");
         }

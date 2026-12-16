@@ -6,22 +6,28 @@ import com.eduflow.domain.shared.DomainException;
 import com.eduflow.domain.shared.Statuses.EnrollmentStatus;
 import com.eduflow.infra.school.persistence.ClassGroupEntity;
 import com.eduflow.infra.student.persistence.ChildEntity;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.LockModeType;
+import com.eduflow.infra.shared.persistence.JpaQueries;
+import org.springframework.stereotype.Repository;
 import java.util.List;
 
-@ApplicationScoped
-public class PanacheEnrollmentRepository implements EnrollmentRepository {
+@Repository
+public class JpaEnrollmentRepository implements EnrollmentRepository {
+    private final JpaQueries jpa;
+
+    public JpaEnrollmentRepository(JpaQueries jpa) {
+        this.jpa = jpa;
+    }
+
     @Override
     public List<EnrollmentDetails> findAll() {
-        return EnrollmentEntity.<EnrollmentEntity>list("order by enrollmentDate desc, id desc").stream()
+        return jpa.list(EnrollmentEntity.class, "order by enrollmentDate desc, id desc").stream()
                 .map(this::details)
                 .toList();
     }
 
     @Override
     public EnrollmentDetails findById(long id) {
-        EnrollmentEntity entity = EnrollmentEntity.findById(id);
+        EnrollmentEntity entity = jpa.find(EnrollmentEntity.class, id);
         if (entity == null) {
             throw DomainException.notFound("Matrícula não encontrada.");
         }
@@ -36,15 +42,13 @@ public class PanacheEnrollmentRepository implements EnrollmentRepository {
 
     @Override
     public Child findChild(long id) {
-        ChildEntity child = ChildEntity.findById(id);
+        ChildEntity child = jpa.find(ChildEntity.class, id);
         return child == null ? null : new Child(child.id, child.status, !child.guardians.isEmpty());
     }
 
     @Override
     public ClassGroup lockClassGroup(long id) {
-        ClassGroupEntity group = ClassGroupEntity.<ClassGroupEntity>find("id = ?1", id)
-                .withLock(LockModeType.PESSIMISTIC_WRITE)
-                .firstResult();
+        ClassGroupEntity group = jpa.findForUpdate(ClassGroupEntity.class, id);
         if (group == null) {
             throw DomainException.notFound("Turma não encontrada.");
         }
@@ -53,9 +57,7 @@ public class PanacheEnrollmentRepository implements EnrollmentRepository {
 
     @Override
     public Enrollment findEnrollmentForUpdate(long id) {
-        EnrollmentEntity entity = EnrollmentEntity.<EnrollmentEntity>find("id = ?1", id)
-                .withLock(LockModeType.PESSIMISTIC_WRITE)
-                .firstResult();
+        EnrollmentEntity entity = jpa.findForUpdate(EnrollmentEntity.class, id);
         if (entity == null) {
             throw DomainException.notFound("Matrícula não encontrada.");
         }
@@ -65,36 +67,36 @@ public class PanacheEnrollmentRepository implements EnrollmentRepository {
 
     @Override
     public long countActive(long classGroupId, int academicYear) {
-        return EnrollmentEntity.count("classGroup.id = ?1 and academicYear = ?2 and status = ?3",
+        return jpa.count(EnrollmentEntity.class, "classGroup.id = ?1 and academicYear = ?2 and status = ?3",
                 classGroupId, academicYear, EnrollmentStatus.ACTIVE);
     }
 
     @Override
     public long countByStatus(EnrollmentStatus status) {
-        return EnrollmentEntity.count("status = ?1", status);
+        return jpa.count(EnrollmentEntity.class, "status = ?1", status);
     }
 
     @Override
     public boolean hasActiveEnrollment(long childId, long classGroupId, int academicYear) {
-        return EnrollmentEntity.count("child.id = ?1 and classGroup.id = ?2 and academicYear = ?3 and status = ?4",
+        return jpa.count(EnrollmentEntity.class, "child.id = ?1 and classGroup.id = ?2 and academicYear = ?3 and status = ?4",
                 childId, classGroupId, academicYear, EnrollmentStatus.ACTIVE) > 0;
     }
 
     @Override
     public long add(Enrollment enrollment) {
         EnrollmentEntity entity = new EnrollmentEntity();
-        entity.child = ChildEntity.findById(enrollment.childId());
-        entity.classGroup = ClassGroupEntity.findById(enrollment.classGroupId());
+        entity.child = jpa.find(ChildEntity.class, enrollment.childId());
+        entity.classGroup = jpa.find(ClassGroupEntity.class, enrollment.classGroupId());
         entity.academicYear = enrollment.academicYear();
         entity.enrollmentDate = enrollment.enrollmentDate();
         entity.status = enrollment.status();
-        entity.persist();
+        jpa.persist(entity);
         return entity.id;
     }
 
     @Override
     public void updateStatus(long enrollmentId, EnrollmentStatus status) {
-        EnrollmentEntity entity = EnrollmentEntity.findById(enrollmentId);
+        EnrollmentEntity entity = jpa.find(EnrollmentEntity.class, enrollmentId);
         entity.status = status;
     }
 }

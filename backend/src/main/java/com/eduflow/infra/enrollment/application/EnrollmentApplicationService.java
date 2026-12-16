@@ -3,19 +3,17 @@ package com.eduflow.infra.enrollment.application;
 import com.eduflow.domain.enrollment.EnrollmentRepository;
 import com.eduflow.domain.enrollment.EnrollmentRepository.EnrollmentDetails;
 import com.eduflow.domain.enrollment.EnrollmentService;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import static com.eduflow.infra.shared.rest.dto.ApiDtos.*;
 
-@ApplicationScoped
+@Service
 public class EnrollmentApplicationService {
     private final EnrollmentRepository repository;
     private final EnrollmentService service;
 
-    @Inject
     public EnrollmentApplicationService(EnrollmentRepository repository) {
         this.repository = repository;
         this.service = new EnrollmentService(repository);

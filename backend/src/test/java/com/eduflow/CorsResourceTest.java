@@ -4,24 +4,15 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 
-import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.junit.QuarkusTestProfile;
-import io.quarkus.test.junit.TestProfile;
 import io.restassured.http.ContentType;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.TestPropertySource;
 
-@QuarkusTest
-@TestProfile(CorsResourceTest.LanProfile.class)
+@ApiTest
+@TestPropertySource(properties = "EDUFLOW_LAN_ORIGIN=" + CorsResourceTest.LAN_ORIGIN)
 class CorsResourceTest {
-    private static final String LAN_ORIGIN = "http://192.168.15.4:4200";
-
-    public static class LanProfile implements QuarkusTestProfile {
-        @Override
-        public Map<String, String> getConfigOverrides() {
-            return Map.of("EDUFLOW_LAN_ORIGIN", LAN_ORIGIN);
-        }
-    }
+    static final String LAN_ORIGIN = "http://192.168.15.4:4200";
 
     @Test
     void allowsLanPreflightForDailyRecords() {

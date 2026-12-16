@@ -17,12 +17,12 @@ import jakarta.validation.constraints.NotNull;
         uniqueConstraints = @UniqueConstraint(columnNames = {"staff_member_id", "class_group_id"}))
 public class StaffAssignmentEntity extends BaseEntity {
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "staff_member_id", nullable = false)
     public StaffMemberEntity staffMember;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "class_group_id", nullable = false)
     public ClassGroupEntity classGroup;
 

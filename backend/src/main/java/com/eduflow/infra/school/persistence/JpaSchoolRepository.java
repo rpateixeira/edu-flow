@@ -5,20 +5,26 @@ import com.eduflow.domain.shared.ClassCapacity;
 import com.eduflow.domain.shared.Statuses.ActiveStatus;
 import com.eduflow.domain.shared.Statuses.EnrollmentStatus;
 import com.eduflow.infra.enrollment.persistence.EnrollmentEntity;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.LockModeType;
+import com.eduflow.infra.shared.persistence.JpaQueries;
+import org.springframework.stereotype.Repository;
 import java.util.List;
 
-@ApplicationScoped
-public class PanacheSchoolRepository implements SchoolRepository {
+@Repository
+public class JpaSchoolRepository implements SchoolRepository {
+    private final JpaQueries jpa;
+
+    public JpaSchoolRepository(JpaQueries jpa) {
+        this.jpa = jpa;
+    }
+
     @Override
     public List<Unit> units() {
-        return SchoolUnitEntity.<SchoolUnitEntity>list("order by name").stream().map(this::unit).toList();
+        return jpa.list(SchoolUnitEntity.class, "order by name").stream().map(this::unit).toList();
     }
 
     @Override
     public Unit unit(long id) {
-        SchoolUnitEntity entity = SchoolUnitEntity.findById(id);
+        SchoolUnitEntity entity = jpa.find(SchoolUnitEntity.class, id);
         return entity == null ? null : unit(entity);
     }
 
@@ -28,18 +34,18 @@ public class PanacheSchoolRepository implements SchoolRepository {
         entity.name = name;
         entity.address = address;
         entity.status = status;
-        entity.persist();
+        jpa.persist(entity);
         return unit(entity);
     }
 
     @Override
     public List<Classroom> classrooms() {
-        return ClassroomEntity.<ClassroomEntity>list("order by name").stream().map(this::classroom).toList();
+        return jpa.list(ClassroomEntity.class, "order by name").stream().map(this::classroom).toList();
     }
 
     @Override
     public Classroom classroom(long id) {
-        ClassroomEntity entity = ClassroomEntity.findById(id);
+        ClassroomEntity entity = jpa.find(ClassroomEntity.class, id);
         return entity == null ? null : classroom(entity);
     }
 
@@ -48,41 +54,41 @@ public class PanacheSchoolRepository implements SchoolRepository {
         ClassroomEntity entity = new ClassroomEntity();
         entity.name = name;
         entity.capacity = capacity;
-        entity.schoolUnit = SchoolUnitEntity.findById(unitId);
-        entity.persist();
+        entity.schoolUnit = jpa.find(SchoolUnitEntity.class, unitId);
+        jpa.persist(entity);
         return classroom(entity);
     }
 
     @Override
     public Classroom updateClassroom(long id, String name, int capacity, long unitId) {
-        ClassroomEntity entity = ClassroomEntity.findById(id);
+        ClassroomEntity entity = jpa.find(ClassroomEntity.class, id);
         entity.name = name;
         entity.capacity = capacity;
-        entity.schoolUnit = SchoolUnitEntity.findById(unitId);
+        entity.schoolUnit = jpa.find(SchoolUnitEntity.class, unitId);
         return classroom(entity);
     }
 
     @Override
     public int largestGroupCapacity(long classroomId) {
-        return ClassGroupEntity.<ClassGroupEntity>list("classroom.id", classroomId).stream()
+        return jpa.list(ClassGroupEntity.class, "classroom.id = ?1", classroomId).stream()
                 .mapToInt(group -> group.capacity).max().orElse(0);
     }
 
     @Override
     public List<Group> groups() {
-        return ClassGroupEntity.<ClassGroupEntity>list("order by academicYear desc, name")
+        return jpa.list(ClassGroupEntity.class, "order by academicYear desc, name")
                 .stream().map(this::group).toList();
     }
 
     @Override
     public List<Group> activeGroups() {
-        return ClassGroupEntity.<ClassGroupEntity>list("status = ?1 order by academicYear desc, name", ActiveStatus.ACTIVE)
+        return jpa.list(ClassGroupEntity.class, "status = ?1 order by academicYear desc, name", ActiveStatus.ACTIVE)
                 .stream().map(this::group).toList();
     }
 
     @Override
     public Group group(long id) {
-        ClassGroupEntity entity = ClassGroupEntity.findById(id);
+        ClassGroupEntity entity = jpa.find(ClassGroupEntity.class, id);
         return entity == null ? null : group(entity);
     }
 
@@ -93,37 +99,37 @@ public class PanacheSchoolRepository implements SchoolRepository {
         entity.educationalStage = stage;
         entity.academicYear = year;
         entity.capacity = capacity;
-        entity.classroom = ClassroomEntity.findById(classroomId);
+        entity.classroom = jpa.find(ClassroomEntity.class, classroomId);
         entity.status = ActiveStatus.INACTIVE;
-        entity.persist();
+        jpa.persist(entity);
         return group(entity);
     }
 
     @Override
     public Group groupForUpdate(long id) {
-        ClassGroupEntity entity = ClassGroupEntity.findById(id, LockModeType.PESSIMISTIC_WRITE);
+        ClassGroupEntity entity = jpa.findForUpdate(ClassGroupEntity.class, id);
         return entity == null ? null : group(entity);
     }
 
     @Override
     public Group updateGroup(long id, String name, String stage, int year, int capacity, long classroomId) {
-        ClassGroupEntity entity = ClassGroupEntity.findById(id);
+        ClassGroupEntity entity = jpa.find(ClassGroupEntity.class, id);
         entity.name = name;
         entity.educationalStage = stage;
         entity.academicYear = year;
         entity.capacity = capacity;
-        entity.classroom = ClassroomEntity.findById(classroomId);
+        entity.classroom = jpa.find(ClassroomEntity.class, classroomId);
         return group(entity);
     }
 
     @Override
     public List<Staff> staffMembers() {
-        return StaffMemberEntity.<StaffMemberEntity>list("order by fullName").stream().map(this::staff).toList();
+        return jpa.list(StaffMemberEntity.class, "order by fullName").stream().map(this::staff).toList();
     }
 
     @Override
     public Staff staff(long id) {
-        StaffMemberEntity entity = StaffMemberEntity.findById(id);
+        StaffMemberEntity entity = jpa.find(StaffMemberEntity.class, id);
         return entity == null ? null : staff(entity);
     }
 
@@ -133,35 +139,35 @@ public class PanacheSchoolRepository implements SchoolRepository {
         entity.fullName = name;
         entity.professionalRole = role;
         entity.status = status;
-        entity.persist();
+        jpa.persist(entity);
         return staff(entity);
     }
 
     @Override
     public boolean assigned(long staffId, long groupId) {
-        return StaffAssignmentEntity.count("staffMember.id = ?1 and classGroup.id = ?2", staffId, groupId) > 0;
+        return jpa.count(StaffAssignmentEntity.class, "staffMember.id = ?1 and classGroup.id = ?2", staffId, groupId) > 0;
     }
 
     @Override
     public Assignment addAssignment(long staffId, long groupId, String role) {
         StaffAssignmentEntity entity = new StaffAssignmentEntity();
-        entity.staffMember = StaffMemberEntity.findById(staffId);
-        entity.classGroup = ClassGroupEntity.findById(groupId);
+        entity.staffMember = jpa.find(StaffMemberEntity.class, staffId);
+        entity.classGroup = jpa.find(ClassGroupEntity.class, groupId);
         entity.assignmentRole = role;
-        entity.persist();
+        jpa.persist(entity);
         return new Assignment(entity.id, entity.staffMember.id, entity.staffMember.fullName, entity.classGroup.id, role);
     }
 
     @Override
     public boolean hasResponsibleStaff(long groupId) {
-        return StaffAssignmentEntity.count(
+        return jpa.count(StaffAssignmentEntity.class, 
                 "classGroup.id = ?1 and lower(assignmentRole) = ?2 and staffMember.status = ?3",
                 groupId, "responsible", ActiveStatus.ACTIVE) > 0;
     }
 
     @Override
     public void activate(long groupId) {
-        ClassGroupEntity entity = ClassGroupEntity.findById(groupId);
+        ClassGroupEntity entity = jpa.find(ClassGroupEntity.class, groupId);
         entity.status = ActiveStatus.ACTIVE;
     }
 
@@ -174,7 +180,7 @@ public class PanacheSchoolRepository implements SchoolRepository {
     }
 
     private Group group(ClassGroupEntity entity) {
-        long occupied = EnrollmentEntity.count("classGroup.id = ?1 and academicYear = ?2 and status = ?3",
+        long occupied = jpa.count(EnrollmentEntity.class, "classGroup.id = ?1 and academicYear = ?2 and status = ?3",
                 entity.id, entity.academicYear, EnrollmentStatus.ACTIVE);
         return new Group(entity.id, entity.name, entity.educationalStage, entity.academicYear, entity.capacity,
                 entity.classroom.id, entity.classroom.name, entity.classroom.schoolUnit.name, entity.status,

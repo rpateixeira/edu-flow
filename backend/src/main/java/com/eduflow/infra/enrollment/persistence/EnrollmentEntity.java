@@ -19,12 +19,12 @@ import java.time.LocalDate;
 @Table(name = "enrollments")
 public class EnrollmentEntity extends BaseEntity {
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "child_id", nullable = false)
     public ChildEntity child;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "class_group_id", nullable = false)
     public ClassGroupEntity classGroup;
 

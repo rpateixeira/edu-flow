@@ -1,12 +1,12 @@
 package com.eduflow.infra.shared.rest;
 
-import io.quarkus.test.junit.QuarkusTest;
+import com.eduflow.ApiTest;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.is;
 
-@QuarkusTest
+@ApiTest
 class GreetingResourceTest {
     @Test
     void testHelloEndpoint() {

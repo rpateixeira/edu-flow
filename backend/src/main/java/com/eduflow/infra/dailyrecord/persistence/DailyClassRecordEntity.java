@@ -17,12 +17,12 @@ import java.time.LocalDate;
 @Table(name = "daily_class_records")
 public class DailyClassRecordEntity extends BaseEntity {
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "class_group_id", nullable = false)
     public ClassGroupEntity classGroup;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "staff_member_id", nullable = false)
     public StaffMemberEntity staffMember;
 

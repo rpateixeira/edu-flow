@@ -1,37 +1,35 @@
 package com.eduflow.infra.dailyrecord.rest;
 
 import com.eduflow.infra.dailyrecord.application.DailyRecordApplicationService;
+import com.eduflow.infra.shared.rest.RestResponses;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.DailyClassRecordRequest;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.DailyClassRecordView;
-import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import java.net.URI;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Path("/api/v1/daily-class-records")
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping("/api/v1/daily-class-records")
 public class DailyRecordsResource {
-    @Inject
-    DailyRecordApplicationService records;
+    private final DailyRecordApplicationService records;
 
-    @GET
+    public DailyRecordsResource(DailyRecordApplicationService records) {
+        this.records = records;
+    }
+
+    @GetMapping
     public List<DailyClassRecordView> search() {
         return records.searchClassRecords();
     }
 
-    @POST
-    public Response create(@Valid DailyClassRecordRequest request) {
+    @PostMapping
+    public ResponseEntity<DailyClassRecordView> create(@Valid @RequestBody DailyClassRecordRequest request) {
         DailyClassRecordView record = records.createClassRecord(request);
-        return Response.created(URI.create("/api/v1/daily-class-records/" + record.id()))
-                .entity(record)
-                .build();
+        return RestResponses.created("/api/v1/daily-class-records/" + record.id(), record);
     }
 }

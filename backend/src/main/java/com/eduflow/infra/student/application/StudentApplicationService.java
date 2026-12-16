@@ -3,16 +3,14 @@ package com.eduflow.infra.student.application;
 import com.eduflow.domain.student.StudentRepository;
 import com.eduflow.domain.student.StudentService;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.*;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
-@ApplicationScoped
+@Service
 public class StudentApplicationService {
     private final StudentService service;
 
-    @Inject
     public StudentApplicationService(StudentRepository repository) {
         service = new StudentService(repository);
     }

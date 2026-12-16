@@ -4,17 +4,15 @@ import com.eduflow.domain.attendance.AttendanceRepository;
 import com.eduflow.domain.attendance.AttendanceService;
 import com.eduflow.domain.attendance.AttendanceService.RecordInput;
 import com.eduflow.infra.shared.rest.dto.ApiDtos.*;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-@ApplicationScoped
+@Service
 public class AttendanceApplicationService {
     private final AttendanceService service;
 
-    @Inject
     public AttendanceApplicationService(AttendanceRepository repository) {
         service = new AttendanceService(repository);
     }
