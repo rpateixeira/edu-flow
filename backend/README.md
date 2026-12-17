@@ -19,6 +19,24 @@ O banco H2 em memória é recriado na inicialização e populado por `src/main/r
 
 Para acesso pela rede local, `../start-lan.sh` configura automaticamente a origem adicional permitida via `EDUFLOW_LAN_ORIGIN`, usando o IP detectado e a porta 4200. Ao iniciar o backend manualmente, defina essa variável, por exemplo: `EDUFLOW_LAN_ORIGIN=http://192.168.15.4:4200 ./mvnw quarkus:dev`. Origens não configuradas continuam bloqueadas.
 
+## Demonstração WebSocket
+
+O endpoint `/start-websocket/{name}` envia ao cliente conectado uma notificação **fictícia** de pendência financeira. Enviar `consultar` pela mesma conexão repete a notificação; não há consulta ao banco nem identificação de aluno.
+
+Com o backend em execução, experimente no console do navegador:
+
+```javascript
+const socket = new WebSocket('ws://localhost:8080/start-websocket/demo');
+let recebidas = 0;
+socket.onmessage = event => {
+  console.log(JSON.parse(event.data));
+  if (++recebidas === 1) socket.send('consultar');
+  else socket.close();
+};
+```
+
+O exemplo é apenas didático e não possui autenticação ou autorização; não o utilize para dados reais.
+
 ## Testes
 
 ```shell
