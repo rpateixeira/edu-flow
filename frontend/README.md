@@ -31,7 +31,13 @@ npm test -- --watch=false
 - Matrículas com consulta de vagas, confirmação, histórico, transferência e cancelamento.
 - Unidades, salas e turmas; equipe; frequência por sessão; diário de rotina.
 
-As telas consomem os endpoints REST descritos em `../especis/backend-spec.md`. Erros da API são apresentados na interface; não há dados de demonstração em substituição a respostas do servidor.
+As telas consomem os endpoints REST descritos em `../especis/backend-spec.md`. Erros da API são apresentados na interface; não há dados de demonstração em substituição a respostas REST do servidor.
+
+## Notificações WebSocket
+
+O sino exibe a última notificação fictícia recebida do endpoint `/start-websocket/demo`. O ponto indica uma mensagem não lida; caso a conexão seja perdida, o painel oferece reconexão. A mensagem é apenas uma simulação, não uma consulta financeira.
+
+Em desenvolvimento local, o navegador conecta diretamente ao backend na porta 8080. Ao usar `../start-lan.sh`, o frontend utiliza o proxy de WebSocket na porta 4200. A URL é configurada por `webSocketUrl` nos arquivos de ambiente. Para acesso em HTTPS, configure um endpoint com TLS e suporte a WebSocket (`wss://`), ou um proxy HTTPS que encaminhe o upgrade ao backend; o backend local não oferece TLS.
 
 ## Configuração da API
 
