@@ -92,7 +92,7 @@ printf 'O backend usa banco H2 em memoria e recria os dados ao iniciar.\n'
 (
   cd "$ROOT/backend"
   export EDUFLOW_LAN_ORIGIN="http://$LAN_IP:4200"
-  exec ./mvnw quarkus:dev -Dquarkus.http.host=0.0.0.0 -Dquarkus.http.port=8080
+  exec ./mvnw spring-boot:run -Dspring-boot.run.arguments="--server.address=0.0.0.0 --server.port=8080"
 ) >"$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
 (
