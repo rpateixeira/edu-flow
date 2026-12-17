@@ -36,24 +36,24 @@ O ambiente de desenvolvimento utiliza Node.js e npm. O script de inicialização
 | Tecnologia | Versão | Utilização |
 | --- | --- | --- |
 | **Java / JDK** | **25** | Linguagem e plataforma de execução |
-| Quarkus | 4.0.1 | Framework da API |
-| Quarkus REST e Jackson | Gerenciada pelo Quarkus | Endpoints REST e serialização JSON |
-| Hibernate ORM com Panache | Gerenciada pelo Quarkus | Persistência e acesso aos dados |
-| H2 | Gerenciada pelo Quarkus | Banco de dados em memória |
-| Hibernate Validator | Gerenciada pelo Quarkus | Validação dos dados recebidos |
-| SmallRye OpenAPI / Swagger UI | Gerenciada pelo Quarkus | Documentação da API |
-| SmallRye Health | Gerenciada pelo Quarkus | Health checks, incluindo a conexão com o banco |
-| Quarkus WebSockets | Gerenciada pelo Quarkus | Comunicação via WebSocket |
-| Quarkus JUnit e REST Assured | Gerenciada pelo Quarkus | Testes automatizados e de endpoints |
+| Spring Boot | 4.2.0 | Framework da API |
+| Spring Web MVC e Jackson | Gerenciada pelo Spring Boot | Endpoints REST e serialização JSON |
+| Spring Data JPA / Hibernate ORM | Gerenciada pelo Spring Boot | Persistência e acesso aos dados (EntityManager e JPQL) |
+| H2 | Gerenciada pelo Spring Boot | Banco de dados em memória |
+| Hibernate Validator (Bean Validation) | Gerenciada pelo Spring Boot | Validação dos dados recebidos |
+| springdoc-openapi / Swagger UI | 3.3.0 | Documentação da API |
+| Spring Boot Actuator | Gerenciada pelo Spring Boot | Health checks, incluindo a conexão com o banco |
+| Spring WebSocket (Jakarta WebSocket) | Gerenciada pelo Spring Boot | Comunicação via WebSocket |
+| Spring Boot Test, JUnit e REST Assured | Gerenciada pelo Spring Boot / 7.0.0 | Testes automatizados e de endpoints |
 | Maven Wrapper | Incluído no projeto | Build, dependências e execução |
 
-As versões exatas das dependências do frontend são resolvidas pelo `frontend/package-lock.json`. No backend, as versões gerenciadas são definidas pela plataforma Quarkus no `backend/pom.xml`.
+As versões exatas das dependências do frontend são resolvidas pelo `frontend/package-lock.json`. No backend, as versões gerenciadas são definidas pelo `spring-boot-starter-parent` 4.2.0 no `backend/pom.xml`.
 
 ## Organização
 
 ```text
 edu-flow/
-├── backend/       # API Quarkus (artifactId: edu-bff)
+├── backend/       # API Spring Boot (artifactId: edu-bff)
 ├── frontend/      # Aplicação Angular
 ├── especis/       # Especificações e documentação dos fluxos
 └── start-lan.sh   # Script auxiliar de execução em rede local
@@ -69,7 +69,7 @@ Em um terminal, inicie o backend:
 
 ```bash
 cd backend
-./mvnw quarkus:dev
+./mvnw spring-boot:run
 ```
 
 Em outro terminal, instale as dependências e inicie o frontend:
@@ -143,24 +143,24 @@ The development environment uses Node.js and npm. The startup script selects Nod
 | Technology | Version | Purpose |
 | --- | --- | --- |
 | **Java / JDK** | **25** | Programming language and runtime |
-| Quarkus | 4.0.1 | API framework |
-| Quarkus REST and Jackson | Managed by Quarkus | REST endpoints and JSON serialization |
-| Hibernate ORM with Panache | Managed by Quarkus | Persistence and data access |
-| H2 | Managed by Quarkus | In-memory database |
-| Hibernate Validator | Managed by Quarkus | Request validation |
-| SmallRye OpenAPI / Swagger UI | Managed by Quarkus | API documentation |
-| SmallRye Health | Managed by Quarkus | Health checks, including database connectivity |
-| Quarkus WebSockets | Managed by Quarkus | WebSocket communication |
-| Quarkus JUnit and REST Assured | Managed by Quarkus | Automated and endpoint tests |
+| Spring Boot | 4.2.0 | API framework |
+| Spring Web MVC and Jackson | Managed by Spring Boot | REST endpoints and JSON serialization |
+| Spring Data JPA / Hibernate ORM | Managed by Spring Boot | Persistence and data access (EntityManager and JPQL) |
+| H2 | Managed by Spring Boot | In-memory database |
+| Hibernate Validator (Bean Validation) | Managed by Spring Boot | Request validation |
+| springdoc-openapi / Swagger UI | 3.3.0 | API documentation |
+| Spring Boot Actuator | Managed by Spring Boot | Health checks, including database connectivity |
+| Spring WebSocket (Jakarta WebSocket) | Managed by Spring Boot | WebSocket communication |
+| Spring Boot Test, JUnit and REST Assured | Managed by Spring Boot / 7.0.0 | Automated and endpoint tests |
 | Maven Wrapper | Included in the project | Build, dependency management, and execution |
 
-Exact frontend dependency versions are resolved in `frontend/package-lock.json`. Backend dependency versions are managed by the Quarkus platform declared in `backend/pom.xml`.
+Exact frontend dependency versions are resolved in `frontend/package-lock.json`. Backend dependency versions are managed by `spring-boot-starter-parent` 4.2.0, declared in `backend/pom.xml`.
 
 ### Project structure
 
 ```text
 edu-flow/
-├── backend/       # Quarkus API (artifactId: edu-bff)
+├── backend/       # Spring Boot API (artifactId: edu-bff)
 ├── frontend/      # Angular application
 ├── especis/       # Specifications and workflow documentation
 └── start-lan.sh   # Local network startup script
@@ -176,7 +176,7 @@ Start the backend in one terminal:
 
 ```bash
 cd backend
-./mvnw quarkus:dev
+./mvnw spring-boot:run
 ```
 
 In another terminal, install dependencies and start the frontend:
