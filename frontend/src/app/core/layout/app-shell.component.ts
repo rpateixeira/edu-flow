@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
+import { NotificationsService } from '../services/notifications.service';
 
 interface NavigationItem {
   label: string;
@@ -16,6 +17,13 @@ interface NavigationItem {
   styleUrl: './app-shell.component.scss',
 })
 export class AppShellComponent {
+  readonly notifications: NotificationsService;
+  readonly notificationsOpen = signal(false);
+
+  constructor(notifications: NotificationsService) {
+    this.notifications = notifications;
+  }
+
   readonly menuOpen = signal(false);
   readonly todayLabel = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
@@ -36,5 +44,10 @@ export class AppShellComponent {
 
   closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  toggleNotifications(): void {
+    this.notificationsOpen.update((open) => !open);
+    if (this.notificationsOpen()) this.notifications.markRead();
   }
 }

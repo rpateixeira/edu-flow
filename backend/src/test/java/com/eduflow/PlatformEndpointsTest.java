@@ -13,6 +13,9 @@ import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
@@ -52,13 +55,40 @@ class PlatformEndpointsTest {
 
     @Test
     void startWebSocketAcceptsConnections() throws Exception {
-        WebSocket socket = HttpClient.newHttpClient().newWebSocketBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .buildAsync(URI.create("ws://localhost:" + RestAssured.port + "/start-websocket/eduflow"),
-                        new WebSocket.Listener() { })
-                .get(5, TimeUnit.SECONDS);
-        socket.sendText("ping", true).get(5, TimeUnit.SECONDS);
-        socket.sendClose(WebSocket.NORMAL_CLOSURE, "bye").get(5, TimeUnit.SECONDS);
-        assertTrue(socket.isOutputClosed());
+        BlockingQueue<String> messages = new LinkedBlockingQueue<>();
+        WebSocket.Listener listener = new WebSocket.Listener() {
+            private final StringBuilder text = new StringBuilder();
+
+            @Override
+            public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean last) {
+                text.append(data);
+                if (last) {
+                    messages.add(text.toString());
+                    text.setLength(0);
+                }
+                socket.request(1);
+                return null;
+            }
+        };
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            WebSocket socket = client.newWebSocketBuilder()
+                    .connectTimeout(Duration.ofSeconds(5))
+                    .buildAsync(URI.create("ws://localhost:" + RestAssured.port + "/start-websocket/eduflow"), listener)
+                    .get(5, TimeUnit.SECONDS);
+            try {
+                assertSimulatedNotification(messages.poll(5, TimeUnit.SECONDS));
+                socket.sendText("consultar", true).get(5, TimeUnit.SECONDS);
+                assertSimulatedNotification(messages.poll(5, TimeUnit.SECONDS));
+            } finally {
+                socket.sendClose(WebSocket.NORMAL_CLOSURE, "bye").get(5, TimeUnit.SECONDS);
+            }
+            assertTrue(socket.isOutputClosed());
+        }
+    }
+
+    private static void assertSimulatedNotification(String message) {
+        org.junit.jupiter.api.Assertions.assertNotNull(message);
+        assertTrue(message.contains("\"event\":\"PAYMENT_PENDING\""));
+        assertTrue(message.contains("\"simulated\":true"));
     }
 }

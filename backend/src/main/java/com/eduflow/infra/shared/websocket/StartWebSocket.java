@@ -10,10 +10,14 @@ import jakarta.websocket.server.ServerEndpoint;
 
 @ServerEndpoint("/start-websocket/{name}")
 public class StartWebSocket {
+    private static final String SIMULATED_NOTIFICATION =
+            "{\"event\":\"PAYMENT_PENDING\",\"simulated\":true,"
+                    + "\"message\":\"Simulação: existe uma pendência financeira fictícia.\"}";
 
     @OnOpen
     public void onOpen(Session session, @PathParam("name") String name) {
         System.out.println("onOpen> " + name);
+        session.getAsyncRemote().sendText(SIMULATED_NOTIFICATION);
     }
 
     @OnClose
@@ -27,7 +31,10 @@ public class StartWebSocket {
     }
 
     @OnMessage
-    public void onMessage(String message, @PathParam("name") String name) {
+    public void onMessage(String message, Session session, @PathParam("name") String name) {
         System.out.println("onMessage> " + name + ": " + message);
+        if ("consultar".equalsIgnoreCase(message.trim())) {
+            session.getAsyncRemote().sendText(SIMULATED_NOTIFICATION);
+        }
     }
 }

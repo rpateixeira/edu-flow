@@ -46,9 +46,36 @@
       <div class="breadcrumbs"><span>EduFlow</span><i class="pi pi-angle-right"></i><strong>Gestão escolar</strong></div>
       <div class="topbar-actions">
         <span class="current-date">{{ todayLabel }}</span>
-        <button class="icon-button" type="button" aria-label="Notificações">
-          <i class="pi pi-bell" aria-hidden="true"></i><span class="notification-dot"></span>
-        </button>
+        <div class="notifications">
+          <button
+            class="icon-button"
+            type="button"
+            aria-label="Notificações"
+            aria-controls="notifications-panel"
+            [attr.aria-expanded]="notificationsOpen()"
+            (click)="toggleNotifications()"
+          >
+            <i class="pi pi-bell" aria-hidden="true"></i>
+            @if (notifications.unread()) { <span class="notification-dot"></span> }
+          </button>
+          @if (notificationsOpen()) {
+            <section id="notifications-panel" class="notifications-panel" aria-label="Painel de notificações">
+              <strong>Notificações</strong>
+              @if (notifications.notification(); as notification) {
+                <p>{{ notification.message }}</p>
+                <small>Exemplo fictício para demonstração.</small>
+              } @else {
+                <p>Nenhuma notificação recebida.</p>
+              }
+              @if (notifications.status() === 'connecting') {
+                <small>Conectando às notificações...</small>
+              } @else if (notifications.status() === 'disconnected') {
+                <small>Conexão indisponível.</small>
+                <button class="reconnect-button" type="button" (click)="notifications.connect()">Reconectar</button>
+              }
+            </section>
+          }
+        </div>
         <div class="user-profile" aria-label="Perfil da secretaria">
           <span class="user-avatar">SE</span>
           <span class="user-copy"><strong>Secretaria</strong><small>Administradora</small></span>
